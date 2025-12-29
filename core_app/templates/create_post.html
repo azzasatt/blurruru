@@ -1,0 +1,1079 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Создать пост - Blurr{% endblock %}
+
+{% block content %}
+<div class="create-post-container">
+    <div class="post-wrapper">
+        <!-- Левая панель с подсказками -->
+        <div class="post-sidebar">
+            <div class="sidebar-card">
+                <h3><i class="fas fa-lightbulb"></i> Советы</h3>
+                <ul class="tips-list">
+                    <li><i class="fas fa-check-circle"></i> Будьте искренними</li>
+                    <li><i class="fas fa-check-circle"></i> Добавляйте теги</li>
+                    <li><i class="fas fa-check-circle"></i> Используйте абзацы</li>
+                    <li><i class="fas fa-check-circle"></i> Прикрепляйте фото</li>
+                    <li><i class="fas fa-check-circle"></i> Пишите интересные заголовки</li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-card">
+                <h3><i class="fas fa-chart-line"></i> Статистика</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">0</span>
+                        <span class="stat-label">Символов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">0</span>
+                        <span class="stat-label">Тегов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">0</span>
+                        <span class="stat-label">Фото</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Основная область формы -->
+        <div class="post-main">
+            <div class="post-header">
+                <div class="user-info">
+                    {% if user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-default">
+                            {{ user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="user-details">
+                        <span class="username">{{ user.username }}</span>
+                        <span class="post-status">Публичный пост</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a href="{% url 'home' %}" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Форма создания поста -->
+            <form method="post" enctype="multipart/form-data" id="postForm" action="{% url 'create_post' %}">
+                {% csrf_token %}
+                <input type="hidden" name="post_type" value="text">
+                
+                <!-- Заголовок -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <i class="fas fa-heading"></i> Заголовок поста
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" 
+                           name="title" 
+                           class="form-input-title" 
+                           placeholder="Придумайте интересный заголовок..."
+                           maxlength="200"
+                           required>
+                    <div class="form-hint">Будет виден в ленте и профиле</div>
+                </div>
+                
+                <!-- Контент -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <i class="fas fa-align-left"></i> Текст поста
+                        <span class="required">*</span>
+                    </label>
+                    <div class="textarea-container">
+                        <textarea name="content" 
+                                  id="id_content" 
+                                  class="form-textarea" 
+                                  placeholder="Расскажите что-нибудь интересное..."
+                                  rows="8"
+                                  required>{{ form.content.value|default:'' }}</textarea>
+                        <div class="textarea-tools">
+                            <button type="button" class="text-tool" title="Жирный">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button type="button" class="text-tool" title="Курсив">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button type="button" class="text-tool" title="Ссылка">
+                                <i class="fas fa-link"></i>
+                            </button>
+                            <button type="button" class="text-tool" title="Эмодзи" id="emojiBtn">
+                                <i class="fas fa-smile"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% if form.content.errors %}
+                        <div class="form-errors">
+                            {% for error in form.content.errors %}
+                                <div class="error-message">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="char-counter">
+                        <span id="charCount">0</span> / 5000 символов
+                    </div>
+                </div>
+                
+                <!-- Медиа -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <label class="form-label">
+                            <i class="fas fa-image"></i> Медиафайлы
+                        </label>
+                        <button type="button" class="btn-toggle-media" id="toggleMediaBtn">
+                            <i class="fas fa-plus-circle"></i> Добавить фото
+                        </button>
+                    </div>
+                    
+                    <div id="mediaContainer" class="media-container" style="display: none;">
+                        <div class="upload-zone" id="uploadZone">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <h4>Перетащите фото сюда</h4>
+                            <p>или нажмите для выбора файла</p>
+                            <input type="file" 
+                                   name="image" 
+                                   id="id_image" 
+                                   accept="image/*,.gif"
+                                   class="file-input">
+                            <label for="id_image" class="btn-upload">
+                                <i class="fas fa-folder-open"></i> Выбрать файл
+                            </label>
+                            <div class="upload-info">
+                                <i class="fas fa-info-circle"></i> 
+                                Поддерживаются JPG, PNG, GIF, WebP до 10MB
+                            </div>
+                        </div>
+                        
+                        <div class="image-preview" id="imagePreview" style="display: none;">
+                            <div class="preview-header">
+                                <span>Предпросмотр</span>
+                                <button type="button" class="btn-remove" id="removeImage">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <img id="previewImage" src="" alt="Preview">
+                        </div>
+                        
+                        {% if form.image.errors %}
+                            <div class="media-errors">
+                                {% for error in form.image.errors %}
+                                    <div class="error-message">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Теги -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <i class="fas fa-tags"></i> Теги
+                    </label>
+                    <input type="text" 
+                           name="tags_input" 
+                           id="id_tags_input" 
+                           class="form-input-tags" 
+                           placeholder="технологии, программирование, django, python"
+                           value="{{ form.tags_input.value|default:'' }}">
+                    <div class="form-hint">
+                        Введите теги через запятую. Они помогут другим найти ваш пост.
+                    </div>
+                    <div class="tags-preview" id="tagsPreview"></div>
+                </div>
+                
+                <!-- Настройки публикации -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <i class="fas fa-cog"></i> Настройки публикации
+                    </label>
+                    <div class="publish-options">
+                        <div class="option-item">
+                            <input type="checkbox" id="allowComments" name="allow_comments" checked>
+                            <label for="allowComments">
+                                <i class="fas fa-comments"></i> Разрешить комментарии
+                            </label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="sendNotifications" name="send_notifications" checked>
+                            <label for="sendNotifications">
+                                <i class="fas fa-bell"></i> Уведомить подписчиков
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Кнопки действия -->
+                <div class="form-actions">
+                    <div class="action-buttons">
+                        <button type="button" class="btn-draft">
+                            <i class="fas fa-save"></i> Сохранить черновик
+                        </button>
+                        <button type="submit" class="btn-publish" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i> Опубликовать
+                        </button>
+                    </div>
+                    <div class="form-info">
+                        <i class="fas fa-info-circle"></i>
+                        Пост будет виден всем пользователям
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Элементы
+    const form = document.getElementById('postForm');
+    const contentTextarea = document.getElementById('id_content');
+    const charCount = document.getElementById('charCount');
+    const titleInput = form.querySelector('input[name="title"]');
+    const tagsInput = document.getElementById('id_tags_input');
+    const tagsPreview = document.getElementById('tagsPreview');
+    const toggleMediaBtn = document.getElementById('toggleMediaBtn');
+    const mediaContainer = document.getElementById('mediaContainer');
+    const imageInput = document.getElementById('id_image');
+    const uploadZone = document.getElementById('uploadZone');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImage = document.getElementById('previewImage');
+    const removeImageBtn = document.getElementById('removeImage');
+    const emojiBtn = document.getElementById('emojiBtn');
+    
+    // Счетчик символов
+    if (contentTextarea && charCount) {
+        contentTextarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            
+            if (length > 4500) {
+                charCount.style.color = '#ff6b6b';
+            } else if (length > 4000) {
+                charCount.style.color = '#ffa726';
+            } else {
+                charCount.style.color = '#666';
+            }
+        });
+        
+        // Инициализация
+        contentTextarea.dispatchEvent(new Event('input'));
+    }
+    
+    // Обработка тегов
+    if (tagsInput && tagsPreview) {
+        tagsInput.addEventListener('input', function() {
+            const tags = this.value.split(',').map(tag => tag.trim()).filter(tag => tag);
+            tagsPreview.innerHTML = '';
+            
+            tags.forEach(tag => {
+                if (tag) {
+                    const tagElement = document.createElement('span');
+                    tagElement.className = 'tag-preview';
+                    tagElement.innerHTML = `<i class="fas fa-tag"></i> ${tag}`;
+                    tagsPreview.appendChild(tagElement);
+                }
+            });
+        });
+        
+        // Инициализация
+        tagsInput.dispatchEvent(new Event('input'));
+    }
+    
+    // Переключение медиа
+    toggleMediaBtn.addEventListener('click', function() {
+        if (mediaContainer.style.display === 'none') {
+            mediaContainer.style.display = 'block';
+            this.innerHTML = '<i class="fas fa-minus-circle"></i> Скрыть медиа';
+            this.classList.add('active');
+        } else {
+            mediaContainer.style.display = 'none';
+            this.innerHTML = '<i class="fas fa-plus-circle"></i> Добавить фото';
+            this.classList.remove('active');
+        }
+    });
+    
+    // Загрузка изображения
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                
+                // Проверка размера
+                const maxSize = 10 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert('Файл слишком большой. Максимальный размер: 10MB');
+                    this.value = '';
+                    return;
+                }
+                
+                // Проверка типа
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Пожалуйста, выберите изображение (JPG, PNG, GIF или WebP)');
+                    this.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    uploadZone.style.display = 'none';
+                    imagePreview.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    // Удаление изображения
+    if (removeImageBtn) {
+        removeImageBtn.addEventListener('click', function() {
+            if (imageInput) {
+                imageInput.value = '';
+            }
+            imagePreview.style.display = 'none';
+            uploadZone.style.display = 'block';
+        });
+    }
+    
+    // Drag & drop
+    if (uploadZone) {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            uploadZone.classList.add('highlight');
+        }
+        
+        function unhighlight() {
+            uploadZone.classList.remove('highlight');
+        }
+        
+        uploadZone.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files.length > 0 && imageInput) {
+                imageInput.files = files;
+                imageInput.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+    
+    // Эмодзи
+    if (emojiBtn && contentTextarea) {
+        emojiBtn.addEventListener('click', function() {
+            const emojis = ['😊', '😂', '❤️', '🔥', '👍', '🎉', '✨', '💯', '🚀', '📚'];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            const start = contentTextarea.selectionStart;
+            const end = contentTextarea.selectionEnd;
+            const text = contentTextarea.value;
+            
+            contentTextarea.value = text.substring(0, start) + randomEmoji + text.substring(end);
+            contentTextarea.focus();
+            contentTextarea.selectionStart = contentTextarea.selectionEnd = start + randomEmoji.length;
+            
+            // Обновляем счетчик
+            contentTextarea.dispatchEvent(new Event('input'));
+        });
+    }
+    
+    // Валидация формы
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!titleInput.value.trim()) {
+                e.preventDefault();
+                alert('Пожалуйста, добавьте заголовок поста');
+                titleInput.focus();
+                return false;
+            }
+            
+            if (!contentTextarea.value.trim()) {
+                e.preventDefault();
+                alert('Пожалуйста, добавьте текст поста');
+                contentTextarea.focus();
+                return false;
+            }
+            
+            // Индикатор загрузки
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Публикация...';
+                submitBtn.disabled = true;
+            }
+            
+            return true;
+        });
+    }
+});
+</script>
+
+<style>
+/* Основные стили */
+.create-post-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.post-wrapper {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    margin-top: 20px;
+}
+
+/* Боковая панель */
+.post-sidebar {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.sidebar-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border: 1px solid var(--border-color);
+}
+
+.sidebar-card h3 {
+    margin: 0 0 15px 0;
+    font-size: 16px;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tips-list li {
+    padding: 8px 0;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.tips-list li i {
+    color: #4CAF50;
+    font-size: 12px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    text-align: center;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+/* Основная область */
+.post-main {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 1px solid var(--border-color);
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary-color);
+}
+
+.user-avatar-default {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.username {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-color);
+}
+
+.post-status {
+    font-size: 12px;
+    color: #4CAF50;
+    background: rgba(76, 175, 80, 0.1);
+    padding: 2px 8px;
+    border-radius: 10px;
+    display: inline-block;
+    width: fit-content;
+}
+
+.btn-back {
+    padding: 8px 16px;
+    background: var(--secondary-bg);
+    color: var(--text-color);
+    border-radius: 8px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+    background: var(--hover-bg);
+}
+
+/* Форма */
+.form-section {
+    margin-bottom: 24px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 15px;
+}
+
+.required {
+    color: #ff4757;
+}
+
+.form-input-title {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: var(--text-color);
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.form-input-title:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+}
+
+.form-hint {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    margin-left: 2px;
+}
+
+.textarea-container {
+    position: relative;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.form-textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 16px;
+    font-size: 16px;
+    line-height: 1.6;
+    border: none;
+    resize: vertical;
+    background: var(--input-bg);
+    color: var(--text-color);
+    font-family: inherit;
+}
+
+.form-textarea:focus {
+    outline: none;
+}
+
+.textarea-tools {
+    display: flex;
+    padding: 10px 16px;
+    background: var(--secondary-bg);
+    border-top: 1px solid var(--border-color);
+    gap: 8px;
+}
+
+.text-tool {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.text-tool:hover {
+    background: var(--hover-bg);
+    color: var(--text-color);
+    border-color: var(--primary-color);
+}
+
+.char-counter {
+    text-align: right;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+/* Медиа */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.btn-toggle-media {
+    padding: 8px 16px;
+    background: var(--secondary-bg);
+    color: var(--text-color);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-toggle-media:hover {
+    background: var(--hover-bg);
+    border-color: var(--primary-color);
+}
+
+.btn-toggle-media.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.media-container {
+    margin-top: 10px;
+}
+
+.upload-zone {
+    border: 3px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    background: var(--secondary-bg);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-zone.highlight {
+    border-color: var(--primary-color);
+    background: rgba(var(--primary-rgb), 0.05);
+}
+
+.upload-icon {
+    font-size: 48px;
+    color: var(--primary-color);
+    margin-bottom: 16px;
+}
+
+.upload-zone h4 {
+    margin: 0 0 8px 0;
+    color: var(--text-color);
+}
+
+.upload-zone p {
+    margin: 0 0 20px 0;
+    color: var(--text-secondary);
+}
+
+.btn-upload {
+    padding: 12px 24px;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-upload:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.upload-info {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.file-input {
+    display: none;
+}
+
+.image-preview {
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--secondary-bg);
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.preview-header span {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.btn-remove {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ff4757;
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-remove:hover {
+    background: #ff3742;
+    transform: scale(1.1);
+}
+
+#previewImage {
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    display: block;
+    padding: 20px;
+}
+
+/* Теги */
+.form-input-tags {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: var(--text-color);
+    transition: all 0.3s ease;
+}
+
+.form-input-tags:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+}
+
+.tags-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.tag-preview {
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary-color);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Настройки */
+.publish-options {
+    background: var(--secondary-bg);
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.option-item:last-child {
+    margin-bottom: 0;
+}
+
+.option-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+}
+
+.option-item label {
+    color: var(--text-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+/* Кнопки действий */
+.form-actions {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+.btn-draft {
+    padding: 14px 28px;
+    background: var(--secondary-bg);
+    color: var(--text-color);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-draft:hover {
+    background: var(--hover-bg);
+    border-color: var(--text-secondary);
+}
+
+.btn-publish {
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-publish:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-publish:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.form-info {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* Ошибки */
+.form-errors, .media-errors {
+    margin-top: 8px;
+}
+
+.error-message {
+    color: #ff4757;
+    font-size: 13px;
+    padding: 8px 12px;
+    background: rgba(255, 71, 87, 0.1);
+    border-radius: 6px;
+    margin-top: 4px;
+}
+
+/* Адаптивность */
+@media (max-width: 992px) {
+    .post-wrapper {
+        grid-template-columns: 1fr;
+    }
+    
+    .post-sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .sidebar-card {
+        margin-bottom: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .create-post-container {
+        padding: 10px;
+    }
+    
+    .post-main {
+        padding: 16px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .btn-draft, .btn-publish {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .post-sidebar {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Темная тема */
+[data-theme="dark"] {
+    --primary-color: #667eea;
+    --primary-dark: #5a67d8;
+    --primary-rgb: 102, 126, 234;
+    --card-bg: #1e1e2e;
+    --secondary-bg: #252537;
+    --input-bg: #2d2d44;
+    --border-color: #3a3a5d;
+    --text-color: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --hover-bg: #3a3a5d;
+}
+
+/* Светлая тема */
+[data-theme="light"] {
+    --primary-color: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-rgb: 79, 70, 229;
+    --card-bg: #ffffff;
+    --secondary-bg: #f8fafc;
+    --input-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --text-color: #1e293b;
+    --text-secondary: #64748b;
+    --hover-bg: #f1f5f9;
+}
+</style>
+{% endblock %}

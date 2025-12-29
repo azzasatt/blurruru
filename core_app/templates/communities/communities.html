@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сообщества </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-color: #8a2be2;
+            --accent-hover: #9b3df2;
+            --border-color: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Шапка */
+        .communities-header {
+            padding: 40px 30px 30px;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.1), transparent);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .communities-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .create-community-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .create-community-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(138, 43, 226, 0.3);
+        }
+        
+        /* Поиск */
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 24px 16px 50px;
+            background-color: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            outline: none;
+        }
+        
+        .search-input:focus {
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+        
+        /* Основное содержимое */
+        .communities-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 40px 0 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Сетка сообществ */
+        .communities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .community-card {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        .community-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow);
+        }
+        
+        .community-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .community-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--bg-primary);
+            flex-shrink: 0;
+        }
+        
+        .avatar-default {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            border: 3px solid var(--bg-primary);
+        }
+        
+        .community-info {
+            flex: 1;
+        }
+        
+        .community-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .community-meta {
+            display: flex;
+            gap: 15px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .community-description {
+            color: var(--text-primary);
+            line-height: 1.5;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .community-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .tag {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+        
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .empty-description {
+            max-width: 500px;
+            margin: 0 auto 20px;
+            line-height: 1.5;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .communities-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+            
+            .communities-header {
+                padding: 30px 20px 20px;
+            }
+            
+            .communities-container {
+                padding: 20px;
+            }
+            
+            .communities-title {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .communities-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка с поиском -->
+    <div class="communities-header">
+        <div class="header-content">
+            <div class="header-top">
+                <h1 class="communities-title">
+                    <i class="fas fa-users"></i> Сообщества
+                </h1>
+                <a href="{% url 'community_create' %}" class="create-community-btn">
+                    <i class="fas fa-plus"></i> Создать сообщество
+                </a>
+            </div>
+            
+            <!-- Форма поиска -->
+            <form method="GET" action="{% url 'community_search' %}" class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" 
+                       name="q" 
+                       class="search-input" 
+                       placeholder="Поиск сообществ по названию, описанию или тегам..."
+                       value="{{ query|default:'' }}">
+            </form>
+        </div>
+    </div>
+    
+    <!-- Основное содержимое -->
+    <div class="communities-container">
+        {% if user_communities %}
+        <h2 class="section-title">
+            <i class="fas fa-user-friends"></i> Ваши сообщества
+        </h2>
+        <div class="communities-grid">
+            {% for community in user_communities %}
+            <a href="{% url 'community_detail' community.slug %}" class="community-card">
+                <div class="community-header">
+                    {% if community.avatar %}
+                    <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="community-avatar">
+                    {% else %}
+                    <div class="avatar-default" style="background-color: {% if community.avatar_color %}{{ community.avatar_color }}{% else %}#6E8BAA{% endif %};">
+                        {{ community.name|first|upper }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="community-info">
+                        <h3 class="community-name">{{ community.name }}</h3>
+                        <div class="community-meta">
+                            <span><i class="fas fa-users"></i> {{ community.member_count|default:0 }}</span>
+                            <span><i class="fas fa-file-alt"></i> {{ community.post_count|default:0 }}</span>
+                            {% if community.privacy == 'private' %}
+                            <span><i class="fas fa-lock"></i> Приватное</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="community-description">
+                    {% if community.short_description %}
+                        {{ community.short_description|truncatechars:120 }}
+                    {% elif community.description %}
+                        {{ community.description|truncatechars:120 }}
+                    {% else %}
+                        Нет описания
+                    {% endif %}
+                </p>
+                
+                {% if community.tags %}
+                <div class="community-tags">
+                    {% for tag in community.tags|slice:":3" %}
+                    <span class="tag">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <h2 class="section-title">
+            <i class="fas fa-fire"></i> Популярные сообщества
+        </h2>
+        {% if popular_communities %}
+        <div class="communities-grid">
+            {% for community in popular_communities %}
+            <a href="{% url 'community_detail' community.slug %}" class="community-card">
+                <div class="community-header">
+                    {% if community.avatar %}
+                    <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="community-avatar">
+                    {% else %}
+                    <div class="avatar-default" style="background-color: {% if community.avatar_color %}{{ community.avatar_color }}{% else %}#6E8BAA{% endif %};">
+                        {{ community.name|first|upper }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="community-info">
+                        <h3 class="community-name">{{ community.name }}</h3>
+                        <div class="community-meta">
+                            <span><i class="fas fa-users"></i> {{ community.member_count|default:0 }}</span>
+                            <span><i class="fas fa-file-alt"></i> {{ community.post_count|default:0 }}</span>
+                            {% if community.privacy == 'private' %}
+                            <span><i class="fas fa-lock"></i> Приватное</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="community-description">
+                    {% if community.short_description %}
+                        {{ community.short_description|truncatechars:120 }}
+                    {% elif community.description %}
+                        {{ community.description|truncatechars:120 }}
+                    {% else %}
+                        Нет описания
+                    {% endif %}
+                </p>
+                
+                {% if community.tags %}
+                <div class="community-tags">
+                    {% for tag in community.tags|slice:":3" %}
+                    <span class="tag">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-users"></i></div>
+            <h3 class="empty-title">Пока нет популярных сообществ</h3>
+            <p class="empty-description">Будьте первым, кто создаст крутое сообщество!</p>
+            <a href="{% url 'community_create' %}" class="create-community-btn">
+                <i class="fas fa-plus"></i> Создать сообщество
+            </a>
+        </div>
+        {% endif %}
+        
+        {% if recommended_communities %}
+        <h2 class="section-title">
+            <i class="fas fa-lightbulb"></i> Рекомендуем посмотреть
+        </h2>
+        <div class="communities-grid">
+            {% for community in recommended_communities %}
+            <a href="{% url 'community_detail' community.slug %}" class="community-card">
+                <div class="community-header">
+                    {% if community.avatar %}
+                    <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="community-avatar">
+                    {% else %}
+                    <div class="avatar-default" style="background-color: {% if community.avatar_color %}{{ community.avatar_color }}{% else %}#6E8BAA{% endif %};">
+                        {{ community.name|first|upper }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="community-info">
+                        <h3 class="community-name">{{ community.name }}</h3>
+                        <div class="community-meta">
+                            <span><i class="fas fa-users"></i> {{ community.member_count|default:0 }}</span>
+                            <span><i class="fas fa-file-alt"></i> {{ community.post_count|default:0 }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="community-description">
+                    {% if community.short_description %}
+                        {{ community.short_description|truncatechars:120 }}
+                    {% elif community.description %}
+                        {{ community.description|truncatechars:120 }}
+                    {% else %}
+                        Нет описания
+                    {% endif %}
+                </p>
+                
+                {% if community.tags %}
+                <div class="community-tags">
+                    {% for tag in community.tags|slice:":3" %}
+                    <span class="tag">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

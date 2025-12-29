@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }} - Blurr{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Шапка профиля -->
+    <div class="profile-header">
+        <div class="profile-cover">
+            <!-- Фон профиля (можно будет добавить позже) -->
+            <div class="cover-placeholder"></div>
+            
+            <!-- Аватар и основная информация -->
+            <div class="profile-info">
+                <div class="avatar-section">
+                    <div class="avatar-container">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}" class="profile-avatar">
+                        {% else %}
+                            <div class="avatar-default large">
+                                {{ profile_user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                        
+                        {% if user == profile_user %}
+                            <a href="{% url 'edit_profile' profile_user.username %}" class="avatar-edit-btn" title="Изменить фото">
+                                <i class="fas fa-camera"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Действия -->
+                    <div class="profile-actions">
+                        {% if user == profile_user %}
+                            <a href="{% url 'edit_profile' profile_user.username %}" class="btn-edit-profile">
+                                <i class="fas fa-edit"></i> Редактировать профиль
+                            </a>
+                            <a href="{% url 'settings' %}" class="btn-settings">
+                                <i class="fas fa-cog"></i> Настройки
+                            </a>
+                        {% else %}
+                            <button class="btn-follow">
+                                <i class="fas fa-user-plus"></i> Подписаться
+                            </button>
+                            <button class="btn-message">
+                                <i class="fas fa-envelope"></i> Сообщение
+                            </button>
+                            <button class="btn-more">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Основная информация -->
+                <div class="profile-main">
+                    <h1 class="profile-name">
+                        {{ profile_user.username }}
+                        {% if profile.is_verified %}
+                            <span class="verified-badge" title="Проверенный аккаунт">
+                                <i class="fas fa-check-circle"></i>
+                            </span>
+                        {% endif %}
+                    </h1>
+                    
+                    <p class="profile-bio">
+                        {% if profile.bio %}
+                            {{ profile.bio }}
+                        {% else %}
+                            <span class="bio-placeholder">Пользователь еще не добавил информацию о себе</span>
+                        {% endif %}
+                    </p>
+                    
+                    {% if profile_user.email and user == profile_user %}
+                        <p class="profile-email">
+                            <i class="fas fa-envelope"></i> {{ profile_user.email }}
+                        </p>
+                    {% endif %}
+                    
+                    {% if profile.location %}
+                        <p class="profile-location">
+                            <i class="fas fa-map-marker-alt"></i> {{ profile.location }}
+                        </p>
+                    {% endif %}
+                    
+                    <p class="profile-joined">
+                        <i class="fas fa-calendar-alt"></i> Присоединился {{ profile_user.date_joined|date:"d.m.Y" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="profile-stats">
+        <div class="stat">
+            <span class="stat-number">{{ posts.count }}</span>
+            <span class="stat-label">Постов</span>
+        </div>
+        <a href="#" class="stat">
+            <span class="stat-number">0</span>
+            <span class="stat-label">Подписчиков</span>
+        </a>
+        <a href="#" class="stat">
+            <span class="stat-number">0</span>
+            <span class="stat-label">Подписок</span>
+        </a>
+        <div class="stat">
+            <span class="stat-number">{{ profile_user.liked_posts.count }}</span>
+            <span class="stat-label">Лайков</span>
+        </div>
+    </div>
+
+    <!-- Навигация профиля -->
+    <div class="profile-nav">
+        <button class="nav-btn active" data-tab="posts">
+            <i class="fas fa-th-large"></i> Посты
+        </button>
+        <button class="nav-btn" data-tab="likes">
+            <i class="fas fa-heart"></i> Понравилось
+        </button>
+        <button class="nav-btn" data-tab="media">
+            <i class="fas fa-image"></i> Медиа
+        </button>
+        {% if user == profile_user %}
+        <button class="nav-btn" data-tab="saved">
+            <i class="fas fa-bookmark"></i> Сохраненное
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Контент профиля -->
+    <div class="profile-content">
+        <!-- Вкладка постов -->
+        <div class="tab-content active" id="posts-tab">
+            {% if posts %}
+                <div class="posts-grid">
+                    {% for post in posts %}
+                        <div class="post-card">
+                            {% if post.post_type == 'photo' and post.image %}
+                                <a href="{% url 'post_detail' post.pk %}">
+                                    <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+                                </a>
+                            {% elif post.post_type == 'text' %}
+                                <a href="{% url 'post_detail' post.pk %}" class="text-post">
+                                    <div class="text-content">
+                                        {{ post.content|truncatechars:200 }}
+                                    </div>
+                                </a>
+                            {% elif post.post_type == 'quote' %}
+                                <a href="{% url 'post_detail' post.pk %}" class="quote-post">
+                                    <blockquote>
+                                        "{{ post.content|truncatechars:150 }}"
+                                        {% if post.author %}
+                                            <footer>— {{ post.author }}</footer>
+                                        {% endif %}
+                                    </blockquote>
+                                </a>
+                            {% endif %}
+                            
+                            <div class="post-info">
+                                <div class="post-stats">
+                                    <span><i class="fas fa-heart"></i> {{ post.likes.count }}</span>
+                                    <span><i class="fas fa-comment"></i> {{ post.comments.count }}</span>
+                                </div>
+                                <div class="post-date">
+                                    {{ post.created_at|date:"d M" }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-feather"></i>
+                    </div>
+                    <h3>Пока нет постов</h3>
+                    {% if user == profile_user %}
+                        <p>Создайте свой первый пост!</p>
+                        <a href="{% url 'create_post' %}" class="btn-create-first">
+                            <i class="fas fa-plus"></i> Создать пост
+                        </a>
+                    {% else %}
+                        <p>Пользователь еще ничего не опубликовал</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Вкладка лайков (заглушка) -->
+        <div class="tab-content" id="likes-tab">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Понравившиеся посты</h3>
+                <p>Здесь будут посты, которые понравились пользователю</p>
+            </div>
+        </div>
+
+        <!-- Вкладка медиа (заглушка) -->
+        <div class="tab-content" id="media-tab">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-image"></i>
+                </div>
+                <h3>Медиа</h3>
+                <p>Здесь будут фотографии и видео пользователя</p>
+            </div>
+        </div>
+
+        <!-- Вкладка сохраненного (только для владельца) -->
+        {% if user == profile_user %}
+        <div class="tab-content" id="saved-tab">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-bookmark"></i>
+                </div>
+                <h3>Сохраненное</h3>
+                <p>Здесь будут посты, которые вы сохранили</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Переключение вкладок
+    document.querySelectorAll('.nav-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            // Убираем активный класс у всех кнопок и вкладок
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Добавляем активный класс текущей кнопке
+            this.classList.add('active');
+            
+            // Показываем соответствующую вкладку
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId + '-tab').classList.add('active');
+        });
+    });
+    
+    // Подтверждение подписки
+    document.querySelector('.btn-follow')?.addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-check"></i> Подписан';
+        this.classList.add('following');
+    });
+</script>
+{% endblock %}

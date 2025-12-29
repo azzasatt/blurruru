@@ -1,0 +1,841 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать пост • {{ community.name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-color: #8a2be2;
+            --accent-hover: #9b3df2;
+            --border-color: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Шапка */
+        .create-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.1), transparent);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .back-btn:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .community-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+        
+        .community-avatar-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .avatar-default-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .community-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        /* Форма создания поста */
+        .create-form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .create-form {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            resize: vertical;
+            min-height: 150px;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+        }
+        
+        .char-counter {
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        
+        /* Типы постов */
+        .post-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .type-btn {
+            padding: 12px 20px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .type-btn:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        .type-btn.active {
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* Загрузка изображения */
+        .image-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        .image-upload-area:hover {
+            border-color: var(--accent-color);
+        }
+        
+        .upload-icon {
+            font-size: 2.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .image-preview {
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            max-width: 500px;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* Поле для ссылки */
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+        }
+        
+        /* Настройки поста */
+        .post-settings {
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-label {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--bg-primary);
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--accent-color);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Кнопки */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .action-btn {
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .create-header {
+                padding: 20px;
+            }
+            
+            .create-form-container {
+                padding: 20px;
+            }
+            
+            .create-form {
+                padding: 20px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <div class="create-header">
+        <div class="header-content">
+            <a href="{% url 'community_detail' community.slug %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Назад
+            </a>
+            
+            <div class="community-info">
+                {% if community.avatar %}
+                <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="community-avatar-small">
+                {% else %}
+                <div class="avatar-default-small" style="background-color: {{ community.avatar_color|default:'#6E8BAA' }};">
+                    {{ community.name|first|upper }}
+                </div>
+                {% endif %}
+                
+                <h2 class="community-title">Новый пост в {{ community.name }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Форма создания поста -->
+    <div class="create-form-container">
+        <form method="POST" enctype="multipart/form-data" class="create-form">
+            {% csrf_token %}
+            <input type="hidden" name="content" id="hidden-content" value="">
+            <input type="hidden" name="final_post_type" id="final-post-type" value="text">
+        
+
+
+            <!-- Выбор типа поста -->
+            <div class="post-type-selector">
+                <button type="button" class="type-btn active" data-type="text">
+                    <i class="fas fa-font"></i> Текст
+                </button>
+                <button type="button" class="type-btn" data-type="image">
+                    <i class="fas fa-image"></i> Изображение
+                </button>
+                <button type="button" class="type-btn" data-type="quote">
+                    <i class="fas fa-quote-right"></i> Цитата
+                </button>
+                <button type="button" class="type-btn" data-type="link">
+                    <i class="fas fa-link"></i> Ссылка
+                </button>
+            </div>
+            <input type="hidden" name="post_type" id="post-type" value="text">
+            
+            <!-- Текстовый пост -->
+            <div class="post-content-section" id="text-section">
+                <div class="form-group">
+                    <label class="form-label">Что вы хотите рассказать?</label>
+                    <textarea name="content_text" 
+                              class="form-textarea" 
+                              placeholder="Поделитесь мыслями, идеями или новостями..."
+                              rows="6"></textarea>
+                    <div class="char-counter"><span id="char-count">0</span>/5000 символов</div>
+                </div>
+            </div>
+            
+            <!-- Изображение -->
+            <div class="post-content-section" id="image-section" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Загрузите изображение</label>
+                    <div class="image-upload-area" onclick="document.getElementById('image-upload').click()">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p class="upload-text">Перетащите изображение или нажмите для загрузки<br>
+                        <small>PNG, JPG, GIF до 10MB</small></p>
+                    </div>
+                    <input type="file" 
+                           name="image" 
+                           id="image-upload" 
+                           accept="image/*"
+                           style="display: none;">
+                    
+                    <div class="image-preview" id="image-preview" style="display: none;">
+                        <img id="preview-image" src="" alt="Предпросмотр">
+                    </div>
+                    
+                    <textarea name="content_image" 
+                              class="form-textarea" 
+                              placeholder="Описание к изображению (необязательно)"
+                              rows="3"></textarea>
+                </div>
+            </div>
+            
+            <!-- Цитата -->
+            <div class="post-content-section" id="quote-section" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Текст цитаты</label>
+                    <textarea name="content_quote" 
+                              class="form-textarea" 
+                              placeholder="Введите текст цитаты..."
+                              rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Автор цитаты</label>
+                    <input type="text" 
+                           name="author" 
+                           class="form-input" 
+                           placeholder="Автор (необязательно)">
+                </div>
+            </div>
+            
+            <!-- Ссылка -->
+            <div class="post-content-section" id="link-section" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">URL-адрес</label>
+                    <input type="url" 
+                           name="link" 
+                           class="form-input" 
+                           placeholder="https://example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Описание ссылки</label>
+                    <textarea name="content_link" 
+                              class="form-textarea" 
+                              placeholder="Расскажите о ссылке..."
+                              rows="4"></textarea>
+                </div>
+            </div>
+            
+            <!-- Настройки поста -->
+            <div class="post-settings">
+                <div class="setting-item">
+                    <span class="setting-label">NSFW (контент 18+)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="is_nsfw">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Кнопки -->
+            <div class="form-actions">
+                <a href="{% url 'community_detail' community.slug %}" class="action-btn btn-secondary">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <button type="submit" class="action-btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Опубликовать
+                </button>
+            </div>
+        </form>
+    </div>
+    
+
+       <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('=== ЗАГРУЗКА ФОРМЫ СОЗДАНИЯ ПОСТА ===');
+        
+        // Элементы
+        const postTypeField = document.getElementById('post-type');
+        const form = document.getElementById('post-form');
+        const typeButtons = document.querySelectorAll('.type-btn');
+        const sections = document.querySelectorAll('.post-content-section');
+        const debugInfo = document.getElementById('debug-info');
+        
+        // Текущий активный тип
+        let currentType = 'text';
+        
+        // Функция обновления отладочной информации
+        function updateDebugInfo() {
+            if (!debugInfo) return;
+            
+            const data = {
+                post_type: postTypeField.value,
+                text_content: document.getElementById('content-text')?.value.length || 0,
+                image_content: document.getElementById('content-image')?.value.length || 0,
+                quote_content: document.getElementById('content-quote')?.value.length || 0,
+                link_content: document.getElementById('content-link')?.value.length || 0,
+                author: document.getElementById('author')?.value || '',
+                link: document.getElementById('link')?.value || '',
+                has_image: document.getElementById('image-upload')?.files.length > 0,
+                is_nsfw: document.getElementById('is-nsfw')?.checked || false
+            };
+            
+            debugInfo.innerHTML = `
+                Тип поста: <strong>${data.post_type}</strong><br>
+                Длина текста: ${data.text_content} символов<br>
+                Длина описания к изображению: ${data.image_content}<br>
+                Длина цитаты: ${data.quote_content}<br>
+                Длина описания ссылки: ${data.link_content}<br>
+                Автор: ${data.author || '(не указан)'}<br>
+                Ссылка: ${data.link || '(нет)'}<br>
+                Изображение: ${data.has_image ? 'есть' : 'нет'}<br>
+                NSFW: ${data.is_nsfw ? 'да' : 'нет'}
+            `;
+        }
+        
+        // Функция переключения типа поста
+        function switchPostType(type) {
+            console.log(`Переключаем тип поста на: ${type}`);
+            currentType = type;
+            
+            // Обновляем скрытое поле
+            postTypeField.value = type;
+            
+            // Переключаем активную кнопку
+            typeButtons.forEach(btn => {
+                if (btn.getAttribute('data-type') === type) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Показываем/скрываем секции
+            sections.forEach(section => {
+                if (section.id === `${type}-section`) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+            
+            // Обновляем счетчик символов
+            updateCharCounter();
+            updateDebugInfo();
+        }
+        
+        // Функция обновления счетчика символов
+        function updateCharCounter() {
+            const charCountSpan = document.getElementById('char-count');
+            if (!charCountSpan) return;
+            
+            let textarea = null;
+            switch(currentType) {
+                case 'text':
+                    textarea = document.getElementById('content-text');
+                    break;
+                case 'image':
+                    textarea = document.getElementById('content-image');
+                    break;
+                case 'quote':
+                    textarea = document.getElementById('content-quote');
+                    break;
+                case 'link':
+                    textarea = document.getElementById('content-link');
+                    break;
+            }
+            
+            if (textarea) {
+                const count = textarea.value.length;
+                charCountSpan.textContent = count;
+                
+                // Изменяем цвет при приближении к лимиту
+                if (count > 4500) {
+                    charCountSpan.style.color = '#ff4757';
+                } else if (count > 4000) {
+                    charCountSpan.style.color = '#ff9500';
+                } else {
+                    charCountSpan.style.color = '';
+                }
+            }
+        }
+        
+        // Функция для удаления изображения
+        window.removeImage = function() {
+            const imageUpload = document.getElementById('image-upload');
+            const preview = document.getElementById('image-preview');
+            
+            if (imageUpload) {
+                imageUpload.value = '';
+            }
+            
+            if (preview) {
+                preview.style.display = 'none';
+            }
+            
+            updateDebugInfo();
+        };
+        
+        // Предпросмотр изображения
+        const imageUpload = document.getElementById('image-upload');
+        if (imageUpload) {
+            imageUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewImage = document.getElementById('preview-image');
+                        const imagePreview = document.getElementById('image-preview');
+                        if (previewImage && imagePreview) {
+                            previewImage.src = e.target.result;
+                            imagePreview.style.display = 'block';
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+                updateDebugInfo();
+            });
+        }
+        
+        // Drag & Drop для изображений
+        const uploadArea = document.querySelector('.image-upload-area');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--accent-color)';
+                this.style.backgroundColor = 'var(--bg-secondary)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--border-color)';
+                this.style.backgroundColor = '';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--border-color)';
+                this.style.backgroundColor = '';
+                
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    
+                    if (imageUpload) {
+                        imageUpload.files = dataTransfer.files;
+                        const event = new Event('change', { bubbles: true });
+                        imageUpload.dispatchEvent(event);
+                    }
+                }
+            });
+        }
+        
+        // Обработчики для кнопок переключения типа
+        typeButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const type = this.getAttribute('data-type');
+                switchPostType(type);
+            });
+        });
+        
+        // Отслеживание изменений во всех текстовых полях
+        document.querySelectorAll('textarea, input[type="text"], input[type="url"]').forEach(input => {
+            input.addEventListener('input', function() {
+                updateCharCounter();
+                updateDebugInfo();
+            });
+        });
+        
+        // Отслеживание изменений чекбокса NSFW
+        const nsfwCheckbox = document.getElementById('is-nsfw');
+        if (nsfwCheckbox) {
+            nsfwCheckbox.addEventListener('change', updateDebugInfo);
+        }
+        
+        // Валидация формы перед отправкой
+        form.addEventListener('submit', function(e) {
+            console.log('=== ПРОВЕРКА ФОРМЫ ПЕРЕД ОТПРАВКОЙ ===');
+            
+            const postType = postTypeField.value;
+            let isValid = true;
+            let errorMessage = '';
+            
+            // Проверяем в зависимости от типа поста
+            switch(postType) {
+                case 'text':
+                    const textContent = document.getElementById('content-text').value.trim();
+                    if (!textContent) {
+                        isValid = false;
+                        errorMessage = 'Текстовый пост не может быть пустым';
+                    }
+                    break;
+                    
+                case 'image':
+                    const hasImage = document.getElementById('image-upload').files.length > 0;
+                    const imageContent = document.getElementById('content-image').value.trim();
+                    if (!hasImage && !imageContent) {
+                        isValid = false;
+                        errorMessage = 'Добавьте изображение или описание';
+                    }
+                    break;
+                    
+                case 'quote':
+                    const quoteContent = document.getElementById('content-quote').value.trim();
+                    if (!quoteContent) {
+                        isValid = false;
+                        errorMessage = 'Цитата не может быть пустой';
+                    }
+                    break;
+                    
+                case 'link':
+                    const linkValue = document.getElementById('link').value.trim();
+                    const linkContent = document.getElementById('content-link').value.trim();
+                    if (!linkValue && !linkContent) {
+                        isValid = false;
+                        errorMessage = 'Добавьте ссылку или описание';
+                    }
+                    break;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert(errorMessage);
+                console.log('Форма не прошла валидацию:', errorMessage);
+                return false;
+            }
+            
+            console.log('Форма прошла валидацию, отправляем...');
+            console.log('Данные для отправки:', {
+                post_type: postType,
+                csrf_token: document.querySelector('[name=csrfmiddlewaretoken]')?.value
+            });
+            
+            // Показываем индикатор загрузки
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Публикуется...';
+                submitBtn.disabled = true;
+            }
+            
+            return true;
+        });
+        
+        // Инициализация
+        switchPostType('text');
+        updateDebugInfo();
+        
+        console.log('Форма успешно инициализирована');
+    });
+    
+    // Глобальные функции для отладки
+    window.showFormData = function() {
+        const formData = new FormData(document.getElementById('post-form'));
+        console.log('Все данные формы:');
+        for (let [key, value] of formData.entries()) {
+            console.log(`  ${key}:`, value);
+        }
+    };
+    
+    window.testSubmit = function() {
+        console.log('=== ТЕСТОВАЯ ОТПРАВКА ===');
+        
+        // Заполняем тестовые данные
+        const postType = document.getElementById('post-type').value;
+        
+        switch(postType) {
+            case 'text':
+                document.getElementById('content-text').value = 'Тестовый текстовый пост ' + new Date().toLocaleTimeString();
+                break;
+            case 'image':
+                document.getElementById('content-image').value = 'Тестовое описание изображения';
+                break;
+            case 'quote':
+                document.getElementById('content-quote').value = 'Тестовая цитата для проверки';
+                document.getElementById('author').value = 'Тестовый автор';
+                break;
+            case 'link':
+                document.getElementById('link').value = 'https://example.com';
+                document.getElementById('content-link').value = 'Тестовое описание ссылки';
+                break;
+        }
+        
+        // Отправляем форму
+        document.getElementById('post-form').dispatchEvent(new Event('submit'));
+    };
+
+    </scripts>
+
+</body>
+</html>

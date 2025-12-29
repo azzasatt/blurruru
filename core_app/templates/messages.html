@@ -1,0 +1,615 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Сообщения - Blurr{% endblock %}
+
+{% block content %}
+<div class="messages-page">
+    <!-- Левая панель со списком диалогов -->
+    <div class="dialogs-panel">
+        <!-- Заголовок с кнопкой назад -->
+        <div class="dialogs-header">
+            <a href="{% url 'home' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2 class="dialogs-title">Сообщения</h2>
+            <button class="new-dialog-btn" id="newDialogBtn" title="Новое сообщение">
+                <i class="fas fa-edit"></i>
+            </button>
+        </div>
+
+        <!-- Поиск диалогов -->
+        <div class="dialogs-search">
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" 
+                       placeholder="Поиск диалогов..." 
+                       class="search-input"
+                       id="dialogsSearch">
+            </div>
+        </div>
+
+        <!-- Список диалогов -->
+        <div class="dialogs-list">
+            {% for dialog in dialogs %}
+            <div class="dialog-item {% if dialog.user.id == active_user_id %}active{% endif %}" 
+                 data-user-id="{{ dialog.user.id }}">
+                <div class="dialog-avatar">
+                    {% if dialog.user.profile.avatar %}
+                        <img src="{{ dialog.user.profile.avatar.url }}" 
+                             alt="{{ dialog.user.username }}"
+                             class="avatar-img">
+                    {% else %}
+                        <div class="avatar-default">
+                            {{ dialog.user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="dialog-info">
+                    <div class="dialog-user-info">
+                        <span class="dialog-username">{{ dialog.user.username }}</span>
+                        <span class="dialog-time">
+                            {{ dialog.last_message_time|date:"H:i" }}
+                        </span>
+                    </div>
+                    
+                    <div class="dialog-preview">
+                        <p class="preview-text">
+                            {% if dialog.last_message.sender == request.user %}
+                                <span class="you-label">Вы:</span> {{ dialog.last_message.content|truncatechars:25 }}
+                            {% else %}
+                                {{ dialog.last_message.content|truncatechars:30 }}
+                            {% endif %}
+                        </p>
+                        {% if dialog.unread_count > 0 %}
+                        <span class="unread-count">{{ dialog.unread_count }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-dialogs">
+                <div class="empty-icon">
+                    <i class="fas fa-comment-alt"></i>
+                </div>
+                <p class="empty-text">Нет сообщений</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Правая панель: чат или заглушка -->
+    <div class="chat-panel">
+        {% if active_user %}
+        <!-- Заголовок чата -->
+        <div class="chat-header">
+            <div class="chat-user-info">
+                <div class="chat-user-avatar">
+                    {% if active_user.profile.avatar %}
+                        <img src="{{ active_user.profile.avatar.url }}" 
+                             alt="{{ active_user.username }}"
+                             class="avatar-img">
+                    {% else %}
+                        <div class="avatar-default">
+                            {{ active_user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                    {% if active_user.profile.is_online %}
+                    <span class="online-dot"></span>
+                    {% endif %}
+                </div>
+                <div class="chat-user-details">
+                    <h3 class="chat-username">{{ active_user.username }}</h3>
+                    <p class="chat-user-status">
+                        {% if active_user.profile.is_online %}
+                            <span class="online">в сети</span>
+                        {% else %}
+                            <span class="offline">
+                                был(а) {{ active_user.profile.last_seen|date:"d.m.Y H:i" }}
+                            </span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="chat-action-btn" title="Информация">
+                    <i class="fas fa-info-circle"></i>
+                </button>
+                <button class="chat-action-btn" title="Ещё">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- История сообщений -->
+        <div class="chat-history" id="chatHistory">
+            <div class="chat-date">Сегодня</div>
+            
+            {% for message in messages %}
+            <div class="message {% if message.sender == request.user %}message-out{% else %}message-in{% endif %}">
+                {% if message.sender != request.user %}
+                <div class="message-avatar">
+                    {% if message.sender.profile.avatar %}
+                        <img src="{{ message.sender.profile.avatar.url }}" 
+                             alt="{{ message.sender.username }}"
+                             class="avatar-img small">
+                    {% else %}
+                        <div class="avatar-default small">
+                            {{ message.sender.username|first|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="message-content">
+                    <div class="message-text">{{ message.content }}</div>
+                    
+                    {% if message.image %}
+                    <div class="message-image">
+                        <img src="{{ message.image.url }}" alt="Изображение">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="message-meta">
+                        <span class="message-time">{{ message.created_at|date:"H:i" }}</span>
+                        {% if message.sender == request.user %}
+                            {% if message.is_read %}
+                            <i class="fas fa-check-double read-icon"></i>
+                            {% else %}
+                            <i class="fas fa-check read-icon"></i>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Поле ввода сообщения -->
+        <div class="message-input">
+            <div class="input-tools">
+                <button class="input-tool-btn" title="Прикрепить файл">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <button class="input-tool-btn" title="Эмодзи">
+                    <i class="fas fa-smile"></i>
+                </button>
+                <button class="input-tool-btn" title="Фото">
+                    <i class="fas fa-camera"></i>
+                </button>
+            </div>
+            
+            <form method="post" class="message-form" id="messageForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="recipient_id" value="{{ active_user.id }}">
+                
+                <div class="input-wrapper">
+                    <textarea name="content" 
+                              class="message-textarea" 
+                              placeholder="Написать сообщение..."
+                              rows="1"
+                              id="messageInput"></textarea>
+                    
+                    <input type="file" 
+                           name="image" 
+                           id="messageImage" 
+                           accept="image/*" 
+                           style="display: none;">
+                    
+                    <button type="submit" class="send-btn" id="sendBtn" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <!-- Экран при отсутствии выбранного диалога -->
+        <div class="no-chat-selected">
+            <div class="no-chat-content">
+                <div class="no-chat-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h2 class="no-chat-title">Ваши сообщения</h2>
+                <p class="no-chat-text">
+                    Отправляйте личные сообщения и фото друзьям
+                </p>
+                
+                {% if suggested_users %}
+                <div class="suggested-contacts">
+                    <h3 class="suggested-title">Начните общение</h3>
+                    <div class="suggested-list">
+                        {% for user in suggested_users|slice:":5" %}
+                        <div class="suggested-user" data-user-id="{{ user.id }}">
+                            <div class="suggested-avatar">
+                                {% if user.profile.avatar %}
+                                    <img src="{{ user.profile.avatar.url }}" 
+                                         alt="{{ user.username }}"
+                                         class="avatar-img">
+                                {% else %}
+                                    <div class="avatar-default">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="suggested-info">
+                                <span class="suggested-name">{{ user.username }}</span>
+                                <span class="suggested-action">Написать сообщение</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <button class="start-chat-btn" id="startNewChatBtn">
+                    <i class="fas fa-edit"></i> Начать новый чат
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Модальное окно нового чата -->
+<div class="modal-overlay" id="newChatModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">Новое сообщение</h3>
+            <button class="modal-close" id="closeNewChatModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="search-recipient">
+                <input type="text" 
+                       placeholder="Начните вводить имя..." 
+                       class="search-input"
+                       id="searchRecipientInput">
+            </div>
+            
+            <div class="search-results" id="searchResults">
+                <div class="placeholder-results">
+                    <i class="fas fa-search"></i>
+                    <p>Найдите пользователя по имени</p>
+                </div>
+            </div>
+            
+            <div class="selected-recipient" id="selectedRecipient">
+                <!-- Выбранный пользователь появится здесь -->
+            </div>
+            
+            <div class="message-composer" id="messageComposer" style="display: none;">
+                <textarea placeholder="Введите сообщение..." 
+                          class="composer-textarea"
+                          id="composerTextarea"></textarea>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelNewChat">Отмена</button>
+            <button class="btn btn-primary" id="sendNewMessage" disabled>Отправить</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ========== ОСНОВНАЯ ЛОГИКА ==========
+    
+    // 1. Выбор диалога из списка
+    document.querySelectorAll('.dialog-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const userId = this.getAttribute('data-user-id');
+            if (userId) {
+                window.location.href = `/messages/${userId}/`;
+            }
+        });
+    });
+    
+    // 2. Автоматическая прокрутка к последнему сообщению
+    const chatHistory = document.getElementById('chatHistory');
+    if (chatHistory) {
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+    
+    // 3. Отправка сообщения
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    
+    if (messageForm && messageInput) {
+        // Автоматическое увеличение высоты текстового поля
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+            sendBtn.disabled = this.value.trim() === '';
+        });
+        
+        // Отправка формы
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const messageText = messageInput.value.trim();
+            if (!messageText) return;
+            
+            // Показываем индикатор загрузки
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            sendBtn.disabled = true;
+            
+            // Отправка данных
+            const formData = new FormData(this);
+            
+            fetch(this.action || '/send-message/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Очищаем поле ввода
+                    messageInput.value = '';
+                    messageInput.style.height = 'auto';
+                    sendBtn.disabled = true;
+                    sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                    
+                    // Обновляем интерфейс (в реальном приложении здесь будет обновление через WebSocket)
+                    console.log('Сообщение отправлено:', data);
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                sendBtn.disabled = false;
+                alert('Ошибка при отправке сообщения');
+            });
+        });
+    }
+    
+    // 4. Прикрепление фото
+    const cameraBtn = document.querySelector('.input-tool-btn[title="Фото"]');
+    const messageImageInput = document.getElementById('messageImage');
+    
+    if (cameraBtn && messageImageInput) {
+        cameraBtn.addEventListener('click', function() {
+            messageImageInput.click();
+        });
+    }
+    
+    // ========== НОВЫЙ ЧАТ ==========
+    
+    // Кнопка "Начать новый чат" на главном экране
+    const startNewChatBtn = document.getElementById('startNewChatBtn');
+    if (startNewChatBtn) {
+        startNewChatBtn.addEventListener('click', function() {
+            document.getElementById('newChatModal').style.display = 'flex';
+        });
+    }
+    
+    // Кнопка "Новое сообщение" в заголовке
+    const newDialogBtn = document.getElementById('newDialogBtn');
+    if (newDialogBtn) {
+        newDialogBtn.addEventListener('click', function() {
+            document.getElementById('newChatModal').style.display = 'flex';
+        });
+    }
+    
+    // Предложенные пользователи
+    document.querySelectorAll('.suggested-user').forEach(user => {
+        user.addEventListener('click', function() {
+            const userId = this.getAttribute('data-user-id');
+            window.location.href = `/messages/${userId}/`;
+        });
+    });
+    
+    // ========== МОДАЛЬНОЕ ОКНО НОВОГО ЧАТА ==========
+    
+    const newChatModal = document.getElementById('newChatModal');
+    const closeNewChatModal = document.getElementById('closeNewChatModal');
+    const cancelNewChat = document.getElementById('cancelNewChat');
+    const searchRecipientInput = document.getElementById('searchRecipientInput');
+    const searchResults = document.getElementById('searchResults');
+    const selectedRecipient = document.getElementById('selectedRecipient');
+    const messageComposer = document.getElementById('messageComposer');
+    const composerTextarea = document.getElementById('composerTextarea');
+    const sendNewMessageBtn = document.getElementById('sendNewMessage');
+    
+    // Закрытие модального окна
+    function closeModal() {
+        newChatModal.style.display = 'none';
+        searchRecipientInput.value = '';
+        searchResults.innerHTML = '<div class="placeholder-results"><i class="fas fa-search"></i><p>Найдите пользователя по имени</p></div>';
+        selectedRecipient.innerHTML = '';
+        messageComposer.style.display = 'none';
+        if (composerTextarea) composerTextarea.value = '';
+        if (sendNewMessageBtn) sendNewMessageBtn.disabled = true;
+    }
+    
+    if (closeNewChatModal) {
+        closeNewChatModal.addEventListener('click', closeModal);
+    }
+    
+    if (cancelNewChat) {
+        cancelNewChat.addEventListener('click', closeModal);
+    }
+    
+    // Закрытие по клику на оверлей
+    if (newChatModal) {
+        newChatModal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    }
+    
+    // Поиск пользователей
+    if (searchRecipientInput) {
+        let searchTimeout;
+        
+        searchRecipientInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
+            
+            if (query.length < 2) {
+                searchResults.innerHTML = '<div class="placeholder-results"><i class="fas fa-search"></i><p>Найдите пользователя по имени</p></div>';
+                return;
+            }
+            
+            searchTimeout = setTimeout(() => {
+                // Имитация поиска (в реальном приложении будет AJAX запрос)
+                const mockUsers = [
+                    {id: 1, username: 'alex', full_name: 'Алексей Иванов', avatar: null},
+                    {id: 2, username: 'maria', full_name: 'Мария Петрова', avatar: null},
+                    {id: 3, username: 'ivan', full_name: 'Иван Сидоров', avatar: null},
+                ];
+                
+                const filteredUsers = mockUsers.filter(user => 
+                    user.username.toLowerCase().includes(query.toLowerCase()) ||
+                    (user.full_name && user.full_name.toLowerCase().includes(query.toLowerCase()))
+                );
+                
+                displaySearchResults(filteredUsers);
+            }, 300);
+        });
+    }
+    
+    function displaySearchResults(users) {
+        searchResults.innerHTML = '';
+        
+        if (users.length === 0) {
+            searchResults.innerHTML = '<div class="no-results"><p>Пользователи не найдены</p></div>';
+            return;
+        }
+        
+        users.forEach(user => {
+            const userElement = document.createElement('div');
+            userElement.className = 'search-result';
+            userElement.innerHTML = `
+                <div class="result-avatar">
+                    ${user.avatar ? 
+                        `<img src="${user.avatar}" alt="${user.username}">` : 
+                        `<div class="avatar-default">${user.username[0].toUpperCase()}</div>`
+                    }
+                </div>
+                <div class="result-info">
+                    <span class="result-username">${user.username}</span>
+                    ${user.full_name ? `<span class="result-fullname">${user.full_name}</span>` : ''}
+                </div>
+            `;
+            
+            userElement.addEventListener('click', function() {
+                selectUserForNewChat(user);
+            });
+            
+            searchResults.appendChild(userElement);
+        });
+    }
+    
+    function selectUserForNewChat(user) {
+        selectedRecipient.innerHTML = `
+            <div class="selected-user-info">
+                <div class="selected-avatar">
+                    ${user.avatar ? 
+                        `<img src="${user.avatar}" alt="${user.username}">` : 
+                        `<div class="avatar-default">${user.username[0].toUpperCase()}</div>`
+                    }
+                </div>
+                <div class="selected-details">
+                    <span class="selected-username">${user.username}</span>
+                    ${user.full_name ? `<span class="selected-fullname">${user.full_name}</span>` : ''}
+                </div>
+                <button class="remove-selected" id="removeSelectedUser">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+        
+        messageComposer.style.display = 'block';
+        searchResults.innerHTML = '';
+        
+        // Фокус на поле ввода сообщения
+        setTimeout(() => {
+            if (composerTextarea) composerTextarea.focus();
+        }, 100);
+        
+        // Удаление выбранного пользователя
+        const removeSelectedBtn = document.getElementById('removeSelectedUser');
+        if (removeSelectedBtn) {
+            removeSelectedBtn.addEventListener('click', function() {
+                selectedRecipient.innerHTML = '';
+                messageComposer.style.display = 'none';
+                if (composerTextarea) composerTextarea.value = '';
+                if (sendNewMessageBtn) sendNewMessageBtn.disabled = true;
+            });
+        }
+        
+        // Активация кнопки отправки при вводе текста
+        if (composerTextarea) {
+            composerTextarea.addEventListener('input', function() {
+                if (sendNewMessageBtn) {
+                    sendNewMessageBtn.disabled = this.value.trim() === '';
+                }
+            });
+        }
+    }
+    
+    // Отправка нового сообщения
+    if (sendNewMessageBtn) {
+        sendNewMessageBtn.addEventListener('click', function() {
+            const selectedUserElement = document.querySelector('.selected-username');
+            const messageText = composerTextarea ? composerTextarea.value.trim() : '';
+            
+            if (!selectedUserElement || !messageText) {
+                alert('Выберите пользователя и введите сообщение');
+                return;
+            }
+            
+            const username = selectedUserElement.textContent;
+            
+            // Имитация отправки (в реальном приложении будет AJAX запрос)
+            console.log(`Отправка сообщения ${username}:`, messageText);
+            
+            // Закрываем модальное окно
+            closeModal();
+            
+            // Перенаправляем в новый чат
+            // В реальном приложении: window.location.href = `/messages/${userId}/`;
+            alert(`Сообщение отправлено пользователю ${username}`);
+        });
+    }
+    
+    // ========== ПОИСК ДИАЛОГОВ ==========
+    
+    const dialogsSearch = document.getElementById('dialogsSearch');
+    if (dialogsSearch) {
+        dialogsSearch.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const dialogItems = document.querySelectorAll('.dialog-item');
+            
+            dialogItems.forEach(item => {
+                const usernameElement = item.querySelector('.dialog-username');
+                if (usernameElement) {
+                    const username = usernameElement.textContent.toLowerCase();
+                    if (username.includes(query)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                }
+            });
+        });
+    }
+});
+
+// Вспомогательная функция для имитации задержки
+function simulateDelay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,586 @@
+<!-- templates/core_app/subscriptions.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мои подписки{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --bg-primary: #000000;
+        --bg-secondary: #15181C;
+        --bg-card: #1E2024;
+        --border-color: #2F3336;
+        --text-primary: #FFFFFF;
+        --text-secondary: #8B98A5;
+        --accent-blue: #1DA1F2;
+        --accent-purple: #7856FF;
+        --accent-green: #00BA7C;
+        --accent-pink: #F91880;
+    }
+
+    .subscriptions-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        min-height: calc(100vh - 80px);
+    }
+
+    .page-header {
+        position: sticky;
+        top: 0;
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border-color);
+        z-index: 100;
+        margin-bottom: 20px;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .back-button {
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        font-size: 20px;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        transition: background 0.2s;
+    }
+
+    .back-button:hover {
+        background: var(--bg-secondary);
+    }
+
+    .header-title h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .header-title p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin: 4px 0 0 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        margin-top: 40px;
+    }
+
+    .empty-state-icon {
+        font-size: 60px;
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        opacity: 0.5;
+    }
+
+    .empty-state-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+    }
+
+    .empty-state-text {
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.5;
+        max-width: 400px;
+        margin: 0 auto 32px;
+    }
+
+    .explore-button {
+        display: inline-block;
+        padding: 12px 32px;
+        background: var(--accent-blue);
+        color: white;
+        border: none;
+        border-radius: 24px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .explore-button:hover {
+        background: #1a91da;
+        transform: scale(1.05);
+    }
+
+    /* Feed posts */
+    .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .post-card {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 16px;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+    .post-card:hover {
+        background: var(--bg-secondary);
+        border-color: #333639;
+    }
+
+    .post-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid var(--accent-blue);
+    }
+
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .user-info {
+        flex: 1;
+    }
+
+    .user-name-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+
+    .display-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .username {
+        color: var(--text-secondary);
+        font-size: 15px;
+    }
+
+    .post-time {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+    }
+
+    .post-content {
+        color: var(--text-primary);
+        font-size: 15px;
+        line-height: 1.5;
+        white-space: pre-line;
+        word-break: break-word;
+        margin-bottom: 16px;
+    }
+
+    .post-actions {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 14px;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .action-button:hover {
+        color: var(--accent-blue);
+        background: rgba(29, 161, 242, 0.1);
+    }
+
+    .action-button.liked {
+        color: var(--accent-pink);
+    }
+
+    .action-button.liked:hover {
+        background: rgba(249, 24, 128, 0.1);
+    }
+
+    .action-count {
+        font-weight: 500;
+    }
+
+    /* Post image */
+    .post-image {
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+
+    .post-image img {
+        width: 100%;
+        max-height: 400px;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .post-image:hover img {
+        transform: scale(1.02);
+    }
+
+    /* Load more */
+    .load-more {
+        text-align: center;
+        padding: 32px 0;
+    }
+
+    .load-more-btn {
+        padding: 12px 32px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .load-more-btn:hover {
+        background: var(--bg-card);
+        border-color: var(--accent-blue);
+    }
+
+    .loading-spinner {
+        width: 24px;
+        height: 24px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-top-color: var(--accent-blue);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 650px) {
+        .subscriptions-container {
+            padding: 0;
+        }
+
+        .page-header {
+            margin-bottom: 0;
+        }
+
+        .header-content {
+            padding: 0 16px;
+        }
+
+        .post-card {
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+        }
+
+        .empty-state {
+            padding: 60px 16px;
+        }
+    }
+</style>
+
+<div class="subscriptions-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <button class="back-button" onclick="window.history.back()">←</button>
+            <div class="header-title">
+                <h1>Мои подписки</h1>
+                <p>Посты от людей, на которых вы подписаны</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    {% if feed_posts %}
+        <!-- Posts Feed -->
+        <div class="feed" id="feedPosts">
+            {% for post in feed_posts %}
+            <div class="post-card" data-post-id="{{ post.id }}">
+                <div class="post-header">
+                    <a href="{% url 'profile' post.user.username %}" class="user-avatar">
+                        {% if post.user.profile.avatar %}
+                            <img src="{{ post.user.profile.avatar.url }}" alt="{{ post.user.username }}">
+                        {% else %}
+                            <div class="avatar-placeholder">
+                                {{ post.user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </a>
+                    
+                    <div class="user-info">
+                        <div class="user-name-row">
+                            <span class="display-name">
+                                {{ post.user.get_full_name|default:post.user.username }}
+                            </span>
+                            <span class="username">@{{ post.user.username }}</span>
+                        </div>
+                        <div class="post-time">
+                            {{ post.created_at|timesince }} назад
+                        </div>
+                    </div>
+                </div>
+                
+                {% if post.image %}
+                <div class="post-image">
+                    <img src="{{ post.image.url }}" alt="Post image">
+                </div>
+                {% endif %}
+                
+                <div class="post-content">
+                    {{ post.content|linebreaks }}
+                </div>
+                
+                <div class="post-actions">
+                    <button class="action-button like-btn {% if post in user.liked_posts.all %}liked{% endif %}" data-post-id="{{ post.id }}">
+                        <span>❤️</span>
+                        <span class="action-count">{{ post.likes_count }}</span>
+                    </button>
+                    
+                    <button class="action-button comment-btn" data-post-id="{{ post.id }}">
+                        <span>💬</span>
+                        <span class="action-count">{{ post.comments_count }}</span>
+                    </button>
+                    
+                    <button class="action-button repost-btn" data-post-id="{{ post.id }}">
+                        <span>🔄</span>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Load More Button -->
+        {% if page_obj.has_next %}
+        <div class="load-more">
+            <button class="load-more-btn" id="loadMoreBtn" data-next-page="{{ page_obj.next_page_number }}">
+                Загрузить еще
+            </button>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <h2 class="empty-state-title">Лента подписок пуста</h2>
+            <p class="empty-state-text">
+                Вы еще не подписаны ни на кого. Найдите интересных людей,
+                чтобы видеть их посты здесь.
+            </p>
+            <a href="{% url 'search' %}" class="explore-button">
+                Найти друзей
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Like functionality
+    document.querySelectorAll('.like-btn').forEach(button => {
+        button.addEventListener('click', async function() {
+            const postId = this.dataset.postId;
+            const isLiked = this.classList.contains('liked');
+            const countSpan = this.querySelector('.action-count');
+            
+            // Optimistic update
+            let currentCount = parseInt(countSpan.textContent);
+            
+            if (isLiked) {
+                this.classList.remove('liked');
+                countSpan.textContent = currentCount - 1;
+                this.querySelector('span:first-child').textContent = '🤍';
+            } else {
+                this.classList.add('liked');
+                countSpan.textContent = currentCount + 1;
+                this.querySelector('span:first-child').textContent = '❤️';
+            }
+            
+            // Send to server
+            try {
+                const response = await fetch(`/api/like/${postId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (!response.ok) {
+                    // Rollback on error
+                    if (isLiked) {
+                        this.classList.add('liked');
+                        countSpan.textContent = currentCount;
+                        this.querySelector('span:first-child').textContent = '❤️';
+                    } else {
+                        this.classList.remove('liked');
+                        countSpan.textContent = currentCount;
+                        this.querySelector('span:first-child').textContent = '🤍';
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    });
+    
+    // Load more posts
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', async function() {
+            const nextPage = this.dataset.nextPage;
+            const originalText = this.textContent;
+            
+            // Show loading state
+            this.innerHTML = '<div class="loading-spinner"></div>';
+            this.disabled = true;
+            
+            try {
+                const response = await fetch(`?page=${nextPage}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                const html = await response.text();
+                
+                // Create temporary element to parse HTML
+                const temp = document.createElement('div');
+                temp.innerHTML = html;
+                
+                // Extract new posts
+                const newPosts = temp.querySelector('#feedPosts');
+                const newLoadMoreBtn = temp.querySelector('#loadMoreBtn');
+                
+                if (newPosts) {
+                    // Append new posts
+                    document.getElementById('feedPosts').innerHTML += newPosts.innerHTML;
+                    
+                    // Update load more button or remove it
+                    if (newLoadMoreBtn) {
+                        this.dataset.nextPage = newLoadMoreBtn.dataset.nextPage;
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                    } else {
+                        this.remove();
+                    }
+                    
+                    // Re-attach event listeners to new buttons
+                    attachEventListeners();
+                }
+            } catch (error) {
+                console.error('Error loading more posts:', error);
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }
+        });
+    }
+    
+    // Comment button functionality
+    document.querySelectorAll('.comment-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.dataset.postId;
+            // Navigate to post detail or open comment modal
+            window.location.href = `/post/${postId}/`;
+        });
+    });
+    
+    // Repost button functionality
+    document.querySelectorAll('.repost-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.dataset.postId;
+            // Implement repost functionality
+            console.log('Repost post', postId);
+        });
+    });
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Function to re-attach event listeners
+    function attachEventListeners() {
+        document.querySelectorAll('.like-btn').forEach(button => {
+            button.addEventListener('click', handleLike);
+        });
+        
+        document.querySelectorAll('.comment-btn').forEach(button => {
+            button.addEventListener('click', handleComment);
+        });
+        
+        document.querySelectorAll('.repost-btn').forEach(button => {
+            button.addEventListener('click', handleRepost);
+        });
+    }
+});
+</script>
+{% endblock %}

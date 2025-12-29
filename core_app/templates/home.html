@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Blurr{% endblock %}</title>
+    
+    {% load static %}
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="{% static 'images/favicon.ico' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <!-- ========== ДЛЯ АВТОРИЗОВАННЫХ ========== -->
+        <header class="header">
+            <!-- ЛЕВАЯ НАВИГАЦИЯ -->
+            <nav class="main-nav">
+                <a href="{% url 'home' %}" class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <i class="fas fa-fire"></i>
+                    <span>Для вас</span>
+                </a>
+                <a href="{% url 'subscriptions' %}" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Подписки</span>
+                </a>
+                <a href="{% url 'search' %}" class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Поиск</span>
+                </a>
+            </nav>
+            
+            <!-- ЦЕНТР: ЛОГОТИП -->
+            <a href="{% url 'home' %}" class="logo">
+                <span class="logo-text">Blurr</span>
+            </a>
+            
+            <!-- ПРАВАЯ ЧАСТЬ: ДЕЙСТВИЯ -->
+            <div class="user-actions">
+                <!-- Кнопка сообщений -->
+                <a href="{% url 'messages' %}" class="messages-btn" title="Сообщения">
+                    <i class="fas fa-envelope"></i>
+                    {% if unread_messages_count > 0 %}
+                        <span class="badge">{{ unread_messages_count }}</span>
+                    {% endif %}
+                </a>
+                
+                <!-- Кнопка уведомлений -->
+                <a href="{% url 'notifications' %}" class="notifications-btn" title="Уведомления">
+                    <i class="fas fa-bell"></i>
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                
+                <!-- Кнопка создания поста -->
+                <a href="{% url 'create_post' %}" class="create-post-btn" title="Создать пост">
+                    <i class="fas fa-plus"></i>
+                </a>
+                
+                <!-- Выпадающее меню профиля -->
+                <div class="profile-dropdown">
+                    <button class="profile-btn">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="avatar">
+                        {% else %}
+                            <div class="avatar-default">{{ user.username|first|upper }}</div>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="{% url 'profile' user.username %}" class="dropdown-item">
+                            <i class="fas fa-user"></i> Мой профиль
+                        </a>
+                        <a href="{% url 'edit_profile' user.username %}" class="dropdown-item">
+                            <i class="fas fa-edit"></i> Редактировать профиль
+                        </a>
+                        <a href="{% url 'settings' %}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Настройки
+                        </a>
+                        <a href="#" class="dropdown-item" id="theme-toggle">
+                            <i class="fas fa-moon"></i> <span id="theme-text">Светлая тема</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <form action="{% url 'logout' %}" method="post" class="logout-form">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item logout-btn">
+                                <i class="fas fa-sign-out-alt"></i> Выйти
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+    {% else %}
+        <!-- ========== ДЛЯ ГОСТЕЙ ========== -->
+        <header class="header guest-header">
+            <div class="guest-logo">
+                <a href="{% url 'home' %}" class="logo">
+                    <span class="logo-text">Blurr</span>
+                </a>
+                <p class="tagline">Микроблогинг для творческих людей</p>
+            </div>
+            
+            <div class="guest-actions">
+                <a href="{% url 'explore' %}" class="btn-explore">
+                    <i class="fas fa-compass"></i> Исследовать
+                </a>
+                <a href="{% url 'login' %}" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </a>
+                <a href="{% url 'register' %}" class="btn-register">
+                    <i class="fas fa-user-plus"></i> Создать аккаунт
+                </a>
+            </div>
+        </header>
+        
+        <!-- Приветственный баннер для гостей -->
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <h1>Добро пожаловать в Apll</h1>
+                <p>Платформа для микроблогинга, где можно делиться текстом, фото, цитатами и находить единомышленников</p>
+                <div class="welcome-buttons">
+                    <a href="{% url 'register' %}" class="btn-primary">Начать бесплатно</a>
+                    <a href="{% url 'explore' %}" class="btn-secondary">Посмотреть примеры</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Основное содержимое -->
+    <main class="main-content">
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                        <button class="close-alert">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}
+        <!-- Сюда будет подставляться содержимое других шаблонов -->
+        {% endblock %}
+    </main>
+    
+    <!-- Минимальный футер -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#">О нас</a>
+                <a href="#">Правила</a>
+                <a href="#">Конфиденциальность</a>
+                <a href="#">Помощь</a>
+            </div>
+            <div class="footer-copyright">
+                &copy; {% now "Y" %} Apll. Все права защищены.
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Переключение темы
+        document.getElementById('theme-toggle')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            // Меняем текст кнопки
+            const themeText = document.getElementById('theme-text');
+            if (themeText) {
+                themeText.textContent = newTheme === 'dark' ? 'Светлая тема' : 'Темная тема';
+            }
+            
+            // Меняем иконку
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+        });
+        
+        // Загрузка сохраненной темы
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            // Устанавливаем правильный текст кнопки
+            const themeText = document.getElementById('theme-text');
+            if (themeText) {
+                themeText.textContent = savedTheme === 'dark' ? 'Светлая тема' : 'Темная тема';
+            }
+        });
+        
+        // Закрытие сообщений
+        document.querySelectorAll('.close-alert').forEach(button => {
+            button.addEventListener('click', function() {
+                this.parentElement.style.display = 'none';
+            });
+        });
+        
+        // Открытие/закрытие выпадающего меню профиля
+        document.querySelector('.profile-btn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const menu = document.querySelector('.dropdown-menu');
+            menu.classList.toggle('show');
+        });
+        
+        // Закрытие меню при клике вне его
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        });
+    </script>
+    
+    {% block extra_js %}
+    <!-- Дополнительный JS для отдельных страниц -->
+    {% endblock %}
+</body>
+</html>

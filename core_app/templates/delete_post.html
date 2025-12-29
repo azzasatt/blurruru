@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Удалить пост - Blurr{% endblock %}
+
+{% block content %}
+<div class="delete-post-container">
+    <!-- Заголовок -->
+    <div class="delete-header">
+        <a href="{% url 'post_detail' post.pk %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Назад к посту
+        </a>
+        <h1 class="delete-title">
+            <i class="fas fa-trash-alt"></i> Удалить пост
+        </h1>
+    </div>
+
+    <!-- Предупреждение -->
+    <div class="delete-warning">
+        <div class="warning-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="warning-title">Внимание!</h2>
+        <p class="warning-text">
+            Вы собираетесь удалить пост. Это действие нельзя отменить. 
+            Пост будет удален навсегда.
+        </p>
+    </div>
+
+    <!-- Информация о посте для удаления -->
+    <div class="post-to-delete">
+        <h3 class="post-preview-title">Пост, который будет удален:</h3>
+        
+        <div class="post-card-preview">
+            <div class="post-header">
+                <div class="post-author">
+                    <div class="author-avatar">
+                        {% if post.user.profile.avatar %}
+                            <img src="{{ post.user.profile.avatar.url }}" 
+                                 alt="{{ post.user.username }}"
+                                 class="avatar-img">
+                        {% else %}
+                            <div class="avatar-default">
+                                {{ post.user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="author-info">
+                        <span class="author-name">{{ post.user.username }}</span>
+                        <span class="post-date">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="post-content-preview">
+                {% if post.post_type == 'photo' and post.image %}
+                    <img src="{{ post.image.url }}" alt="Изображение поста" class="preview-image">
+                    {% if post.content %}
+                        <p class="preview-text">{{ post.content|truncatechars:150 }}</p>
+                    {% endif %}
+                {% elif post.post_type == 'quote' %}
+                    <blockquote class="preview-quote">
+                        "{{ post.content|truncatechars:100 }}"
+                        {% if post.author %}
+                            <footer>— {{ post.author }}</footer>
+                        {% endif %}
+                    </blockquote>
+                {% else %}
+                    <p class="preview-text">{{ post.content|truncatechars:200 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="post-stats-preview">
+                <span class="stat">
+                    <i class="fas fa-heart"></i> {{ post.likes.count }} лайков
+                </span>
+                <span class="stat">
+                    <i class="fas fa-comment"></i> {{ post.comments.count }} комментариев
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика удаления -->
+    <div class="delete-stats">
+        <div class="stat-item">
+            <span class="stat-number">{{ post.comments.count }}</span>
+            <span class="stat-label">комментариев</span>
+            <p class="stat-desc">Также будут удалены</p>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ post.likes.count }}</span>
+            <span class="stat-label">лайков</span>
+            <p class="stat-desc">Будут утеряны</p>
+        </div>
+    </div>
+
+    <!-- Форма подтверждения удаления -->
+    <div class="confirmation-form">
+        <form method="post" class="delete-form" id="deleteForm">
+            {% csrf_token %}
+            
+            <div class="confirmation-check">
+                <label class="checkbox-label confirm-label">
+                    <input type="checkbox" name="confirm_delete" id="confirmDelete" required>
+                    <span>Я понимаю, что это действие нельзя отменить</span>
+                </label>
+            </div>
+            
+            <div class="delete-actions">
+                <a href="{% url 'post_detail' post.pk %}" class="btn btn-cancel-large">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <button type="submit" class="btn btn-delete" id="deleteBtn" disabled>
+                    <i class="fas fa-trash-alt"></i> Удалить пост
+                </button>
+            </div>
+            
+            <!-- Дополнительная опция -->
+            <div class="extra-option">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="keep_comments" id="keepComments">
+                    <span>Сохранить комментарии (если возможно)</span>
+                </label>
+            </div>
+        </form>
+    </div>
+
+    <!-- Альтернативные действия -->
+    <div class="alternative-actions">
+        <h3 class="alt-title">Вместо удаления вы можете:</h3>
+        <div class="alt-options">
+            <a href="{% url 'edit_post' post.pk %}" class="alt-option">
+                <i class="fas fa-edit"></i>
+                <span>Редактировать пост</span>
+            </a>
+            <a href="{% url 'post_detail' post.pk %}" class="alt-option">
+                <i class="fas fa-eye-slash"></i>
+                <span>Скрыть от других</span>
+            </a>
+            <a href="{% url 'home' %}" class="alt-option">
+                <i class="fas fa-archive"></i>
+                <span>Архивировать</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Активация кнопки удаления при подтверждении
+    const confirmCheckbox = document.getElementById('confirmDelete');
+    const deleteBtn = document.getElementById('deleteBtn');
+    
+    if (confirmCheckbox && deleteBtn) {
+        confirmCheckbox.addEventListener('change', function() {
+            deleteBtn.disabled = !this.checked;
+        });
+    }
+    
+    // Подтверждение удаления
+    const deleteForm = document.getElementById('deleteForm');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', function(e) {
+            if (!confirm('Вы уверены, что хотите удалить этот пост?')) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Показываем индикатор загрузки
+            deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Удаление...';
+            deleteBtn.disabled = true;
+            
+            // Задержка для демонстрации (можно убрать)
+            setTimeout(() => {
+                deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Удаление завершено';
+            }, 1000);
+            
+            return true;
+        });
+    }
+    
+    // Подсветка кнопки удаления
+    const deleteButton = document.querySelector('.btn-delete');
+    if (deleteButton) {
+        deleteButton.addEventListener('mouseover', function() {
+            if (!this.disabled) {
+                this.style.transform = 'scale(1.02)';
+            }
+        });
+        
+        deleteButton.addEventListener('mouseout', function() {
+            this.style.transform = 'scale(1)';
+        });
+    }
+    
+    // Эффект при наведении на альтернативные действия
+    document.querySelectorAll('.alt-option').forEach(option => {
+        option.addEventListener('mouseover', function() {
+            this.style.backgroundColor = 'var(--bg-tertiary)';
+        });
+        
+        option.addEventListener('mouseout', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+});
+</script>
+{% endblock %}

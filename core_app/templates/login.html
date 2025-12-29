@@ -1,0 +1,991 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход - Blurr{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-container">
+        <!-- Анимированный фон -->
+        <div class="login-background">
+            <div class="gradient-bg"></div>
+            <div class="floating-elements">
+                <div class="floating-circle c1"></div>
+                <div class="floating-circle c2"></div>
+                <div class="floating-circle c3"></div>
+            </div>
+        </div>
+
+        <!-- Карточка логина -->
+        <div class="login-card">
+            <!-- Заголовок -->
+            <div class="login-header">
+                <div class="app-logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-comment-dots"></i>
+                    </div>
+                    <span class="logo-text">Blurr</span>
+                </div>
+                <h1 class="login-title">С возвращением!</h1>
+                <p class="login-subtitle">Войдите в свой аккаунт</p>
+            </div>
+
+            <!-- Форма входа -->
+            <form method="post" class="login-form" id="loginForm">
+                {% csrf_token %}
+                
+                <!-- Сообщения об ошибках -->
+                {% if form.errors %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div class="error-content">
+                        <strong>Не удалось войти</strong>
+                        <p>Проверьте правильность имени пользователя и пароля</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="success-content">
+                        <strong>{{ message }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Поля формы -->
+                <div class="form-group">
+                    <div class="input-field">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" 
+                               name="username" 
+                               id="id_username" 
+                               class="form-input" 
+                               placeholder="Имя пользователя или email"
+                               required
+                               autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-field">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" 
+                               name="password" 
+                               id="id_password" 
+                               class="form-input" 
+                               placeholder="Пароль"
+                               required>
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Опции входа -->
+                <div class="login-options">
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="remember" class="checkbox-input">
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-label">Запомнить меня</span>
+                    </label>
+                    <a href="#" class="forgot-link">Забыли пароль?</a>
+                </div>
+
+                <!-- Кнопка входа -->
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span class="btn-text">Войти</span>
+                    <div class="btn-loader" id="btnLoader">
+                        <div class="loader-dot"></div>
+                        <div class="loader-dot"></div>
+                        <div class="loader-dot"></div>
+                    </div>
+                </button>
+
+                <!-- Быстрый вход -->
+                <div class="quick-login">
+                    <div class="divider">
+                        <span>или войти через</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button type="button" class="social-btn google">
+                            <i class="fab fa-google"></i>
+                            <span>Google</span>
+                        </button>
+                        <button type="button" class="social-btn apple">
+                            <i class="fab fa-apple"></i>
+                            <span>Apple</span>
+                        </button>
+                        <button type="button" class="social-btn github">
+                            <i class="fab fa-github"></i>
+                            <span>GitHub</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Ссылка на регистрацию -->
+            <div class="login-footer">
+                <p class="footer-text">
+                    Нет аккаунта? 
+                    <a href="{% url 'register' %}" class="register-link">
+                        Зарегистрироваться
+                    </a>
+                </p>
+                <p class="footer-terms">
+                    Нажимая "Войти", вы соглашаетесь с нашими 
+                    <a href="#">Условиями использования</a> и 
+                    <a href="#">Политикой конфиденциальности</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Боковая панель с приветствием -->
+        <div class="welcome-sidebar">
+            <div class="welcome-content">
+                <div class="welcome-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h2 class="welcome-title">Добро пожаловать обратно!</h2>
+                <p class="welcome-text">
+                    Присоединяйтесь к миллионам пользователей, которые общаются, делятся и открывают новые возможности в Blurr.
+                </p>
+                
+                <div class="features-list">
+                    <div class="feature">
+                        <i class="fas fa-bolt"></i>
+                        <span>Молниеносные сообщения</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Безопасность и приватность</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-users"></i>
+                        <span>Миллионы пользователей</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* === СТИЛИ ДЛЯ СТРАНИЦЫ ВХОДА === */
+.login-page {
+    min-height: 100vh;
+    background: #0f0f0f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-container {
+    display: flex;
+    max-width: 1200px;
+    width: 100%;
+    background: rgba(26, 26, 26, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    position: relative;
+    z-index: 1;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Анимированный фон */
+.login-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.gradient-bg {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at center, 
+        rgba(138, 43, 226, 0.1) 0%,
+        rgba(102, 126, 234, 0.05) 25%,
+        transparent 70%);
+    animation: rotate 30s linear infinite;
+}
+
+@keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.floating-elements {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.floating-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.3;
+}
+
+.floating-circle.c1 {
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    top: 20%;
+    left: 10%;
+    animation: float1 15s ease-in-out infinite;
+}
+
+.floating-circle.c2 {
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    bottom: 30%;
+    right: 15%;
+    animation: float2 20s ease-in-out infinite;
+}
+
+.floating-circle.c3 {
+    width: 150px;
+    height: 150px;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    top: 50%;
+    left: 80%;
+    animation: float3 25s ease-in-out infinite;
+}
+
+@keyframes float1 {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(20px); }
+}
+
+@keyframes float2 {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(30px) translateX(-15px); }
+}
+
+@keyframes float3 {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-15px) translateX(-30px); }
+}
+
+/* Карточка логина */
+.login-card {
+    flex: 1;
+    padding: 60px 50px;
+    max-width: 500px;
+    background: rgba(26, 26, 26, 0.8);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 2;
+}
+
+.login-header {
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+}
+
+.logo-text {
+    font-size: 32px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.login-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.login-subtitle {
+    color: #999;
+    font-size: 16px;
+}
+
+/* Форма */
+.login-form {
+    margin-bottom: 30px;
+}
+
+/* Сообщения об ошибках и успехе */
+.error-message, .success-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    animation: slideIn 0.3s ease-out;
+}
+
+.error-message {
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.success-message {
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.error-message i {
+    color: #e74c3c;
+    font-size: 20px;
+}
+
+.success-message i {
+    color: #2ecc71;
+    font-size: 20px;
+}
+
+.error-content strong,
+.success-content strong {
+    display: block;
+    color: white;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.error-content p,
+.success-content p {
+    color: #aaa;
+    font-size: 14px;
+    margin: 0;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Поля формы */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.input-field {
+    position: relative;
+    background: rgba(42, 42, 42, 0.8);
+    border: 2px solid #333;
+    border-radius: 12px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.input-field.focused {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.input-field.error {
+    border-color: #e74c3c;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.input-icon {
+    color: #666;
+    font-size: 18px;
+    margin-right: 12px;
+    transition: color 0.3s ease;
+}
+
+.input-field.focused .input-icon {
+    color: #667eea;
+}
+
+.form-input {
+    flex: 1;
+    padding: 18px 0;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 16px;
+    outline: none;
+    width: 100%;
+}
+
+.form-input::placeholder {
+    color: #666;
+}
+
+.password-toggle {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    padding: 10px;
+    margin-left: 8px;
+    transition: color 0.3s ease;
+}
+
+.password-toggle:hover {
+    color: #667eea;
+}
+
+/* Опции входа */
+.login-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox-input {
+    display: none;
+}
+
+.checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #444;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.checkbox-input:checked + .checkbox-custom {
+    background: #667eea;
+    border-color: #667eea;
+}
+
+.checkbox-input:checked + .checkbox-custom::after {
+    content: '✓';
+    color: white;
+    font-size: 12px;
+}
+
+.checkbox-label {
+    color: #ccc;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.checkbox-option:hover .checkbox-label {
+    color: white;
+}
+
+.forgot-link {
+    color: #667eea;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.forgot-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+/* Кнопка входа */
+.login-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.login-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+.login-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.login-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.login-btn.shake {
+    animation: shake 0.5s ease;
+}
+
+.btn-text {
+    position: relative;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+
+.btn-loader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 1;
+}
+
+.loader-dot {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    animation: loaderBounce 1.4s ease-in-out infinite both;
+}
+
+.loader-dot:nth-child(1) { animation-delay: -0.32s; }
+.loader-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes loaderBounce {
+    0%, 80%, 100% { 
+        transform: scale(0);
+        opacity: 0.5;
+    }
+    40% { 
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Быстрый вход */
+.quick-login {
+    margin-bottom: 30px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #333;
+}
+
+.divider span {
+    padding: 0 16px;
+    color: #666;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.social-login {
+    display: flex;
+    gap: 12px;
+}
+
+.social-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    border: 2px solid #333;
+    border-radius: 12px;
+    background: rgba(42, 42, 42, 0.8);
+    color: #ccc;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.social-btn:hover {
+    transform: translateY(-2px);
+    border-color: #444;
+    color: white;
+}
+
+.social-btn.google:hover {
+    background: rgba(219, 68, 55, 0.1);
+    border-color: #db4437;
+    color: #db4437;
+}
+
+.social-btn.apple:hover {
+    background: rgba(0, 0, 0, 0.1);
+    border-color: #000;
+    color: #000;
+}
+
+.social-btn.github:hover {
+    background: rgba(24, 23, 23, 0.1);
+    border-color: #24292e;
+    color: #24292e;
+}
+
+.social-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+/* Футер */
+.login-footer {
+    text-align: center;
+}
+
+.footer-text {
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.register-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.register-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.footer-terms {
+    color: #666;
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.footer-terms a {
+    color: #667eea;
+    text-decoration: none;
+}
+
+.footer-terms a:hover {
+    text-decoration: underline;
+}
+
+/* Боковая панель */
+.welcome-sidebar {
+    flex: 1;
+    padding: 60px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23667eea' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.5;
+}
+
+.welcome-content {
+    max-width: 400px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-icon {
+    font-size: 64px;
+    color: #667eea;
+    margin-bottom: 30px;
+}
+
+.welcome-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 16px;
+}
+
+.welcome-text {
+    color: #aaa;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+}
+
+.features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #ccc;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.feature:hover {
+    color: #667eea;
+}
+
+.feature i {
+    font-size: 18px;
+}
+
+/* Адаптивность */
+@media (max-width: 992px) {
+    .login-container {
+        flex-direction: column;
+        max-width: 500px;
+    }
+    
+    .welcome-sidebar {
+        display: none;
+    }
+    
+    .login-card {
+        max-width: 100%;
+        padding: 40px 30px;
+    }
+}
+
+@media (max-width: 576px) {
+    .login-card {
+        padding: 30px 20px;
+    }
+    
+    .social-login {
+        flex-direction: column;
+    }
+    
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+    
+    .logo-text {
+        font-size: 28px;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Показать/скрыть пароль
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('id_password');
+    
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        });
+    }
+    
+    // Анимация при фокусе на полях
+    const formInputs = document.querySelectorAll('.form-input');
+    formInputs.forEach(input => {
+        const parent = input.closest('.input-field');
+        
+        input.addEventListener('focus', function() {
+            parent.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                parent.classList.remove('focused');
+            }
+        });
+        
+        // Проверяем при загрузке
+        if (input.value) {
+            parent.classList.add('focused');
+        }
+    });
+    
+    // Анимация кнопки входа
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const btnLoader = document.getElementById('btnLoader');
+    const btnText = loginBtn.querySelector('.btn-text');
+    
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            const username = document.getElementById('id_username');
+            const password = document.getElementById('id_password');
+            
+            if (!username.value.trim() || !password.value.trim()) {
+                e.preventDefault();
+                
+                // Анимация ошибки
+                if (!username.value.trim()) {
+                    username.closest('.input-field').classList.add('error');
+                    setTimeout(() => {
+                        username.closest('.input-field').classList.remove('error');
+                    }, 500);
+                }
+                
+                if (!password.value.trim()) {
+                    password.closest('.input-field').classList.add('error');
+                    setTimeout(() => {
+                        password.closest('.input-field').classList.remove('error');
+                    }, 500);
+                }
+                
+                // Вибрирующая анимация
+                loginBtn.classList.add('shake');
+                setTimeout(() => {
+                    loginBtn.classList.remove('shake');
+                }, 500);
+                
+                return false;
+            }
+            
+            // Показываем лоадер
+            if (btnText && btnLoader) {
+                btnText.style.opacity = '0';
+                btnLoader.style.display = 'flex';
+                loginBtn.disabled = true;
+                
+                // Имитация загрузки (удалить в реальном приложении)
+                setTimeout(() => {
+                    btnText.style.opacity = '1';
+                    btnLoader.style.display = 'none';
+                    loginBtn.disabled = false;
+                }, 2000);
+            }
+            
+            // Форма будет отправлена
+            return true;
+        });
+    }
+    
+    // Анимация социальных кнопок
+    document.querySelectorAll('.social-btn').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+        
+        btn.addEventListener('click', function() {
+            // Имитация входа через соцсеть
+            this.classList.add('loading');
+            setTimeout(() => {
+                this.classList.remove('loading');
+            }, 1500);
+        });
+    });
+    
+    // Анимация плавающих элементов
+    function animateFloatingElements() {
+        const circles = document.querySelectorAll('.floating-circle');
+        if (circles.length > 0) {
+            circles.forEach((circle, index) => {
+                const speed = 0.5 + (index * 0.2);
+                const x = Math.sin(Date.now() * 0.001 * speed) * 20;
+                const y = Math.cos(Date.now() * 0.001 * speed) * 20;
+                circle.style.transform = `translate(${x}px, ${y}px)`;
+            });
+            
+            requestAnimationFrame(animateFloatingElements);
+        }
+    }
+    
+    // Запускаем анимацию только если есть элементы
+    const floatingElements = document.querySelector('.floating-elements');
+    if (floatingElements) {
+        animateFloatingElements();
+    }
+});
+</script>
+{% endblock %}

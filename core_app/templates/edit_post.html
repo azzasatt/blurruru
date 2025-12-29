@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Редактировать пост - Blurr{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> Редактировать пост
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Информация о посте -->
+                    <div class="post-info mb-4 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center">
+                                {% if post.user.profile.avatar %}
+                                    <img src="{{ post.user.profile.avatar.url }}" 
+                                         alt="{{ post.user.username }}"
+                                         class="rounded-circle me-2" 
+                                         width="40" 
+                                         height="40">
+                                {% else %}
+                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 40px; height: 40px;">
+                                        {{ post.user.username|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ post.user.username }}</strong>
+                                    <div class="text-muted small">
+                                        {{ post.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{% url 'post_detail' post.pk %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-eye"></i> Посмотреть
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Превью текущего поста -->
+                        <div class="mt-3">
+                            <small class="text-muted">Текущий пост:</small>
+                            <div class="border-start border-3 border-warning ps-3 mt-2">
+                                {% if post.title %}
+                                    <h6 class="mb-1">{{ post.title }}</h6>
+                                {% endif %}
+                                <p class="mb-1">{{ post.content|truncatechars:150 }}</p>
+                                {% if post.image %}
+                                    <small class="text-muted">
+                                        <i class="fas fa-image"></i> С изображением
+                                    </small>
+                                {% endif %}
+                                {% if post.tags %}
+                                    <div class="mt-1">
+                                        <small class="text-muted">Теги:</small>
+                                        {% for tag in post.tags.split|slice:":3" %}
+                                            <span class="badge bg-secondary me-1">#{{ tag }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Форма редактирования -->
+                    <form method="post" enctype="multipart/form-data" id="editForm">
+                        {% csrf_token %}
+                        
+                        <!-- Заголовок -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-heading"></i> Заголовок
+                            </label>
+                            <input type="text" 
+                                   name="title" 
+                                   class="form-control" 
+                                   value="{{ post.title|default:'' }}"
+                                   placeholder="Введите заголовок (необязательно)"
+                                   maxlength="200">
+                        </div>
+                        
+                        <!-- Основной текст -->
+                        <div class="mb-3">
+                            <label for="id_content" class="form-label fw-bold">
+                                <i class="fas fa-align-left"></i> Текст поста
+                                <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="content" 
+                                      id="id_content" 
+                                      class="form-control" 
+                                      rows="6" 
+                                      required>{{ form.content.value|default:post.content }}</textarea>
+                            {% if form.content.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.content.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="text-end mt-1">
+                                <small id="charCount" class="text-muted">
+                                    {{ form.content.value|default:post.content|length }}/5000
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Изображение -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-image"></i> Изображение
+                            </label>
+                            
+                            {% if post.image %}
+                                <div class="mb-3">
+                                    <p class="mb-2">Текущее изображение:</p>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="{{ post.image.url }}" 
+                                             alt="Текущее изображение" 
+                                             class="img-thumbnail" 
+                                             style="max-width: 150px;">
+                                        <div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       name="remove_image" 
+                                                       id="remove_image"
+                                                       value="true">
+                                                <label class="form-check-label" for="remove_image">
+                                                    Удалить текущее изображение
+                                                </label>
+                                            </div>
+                                            <small class="text-muted d-block mt-1">
+                                                Отметьте, чтобы удалить изображение
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <p class="mb-2">Или заменить на новое:</p>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="input-group">
+                                <input type="file" 
+                                       name="image" 
+                                       id="id_image" 
+                                       class="form-control" 
+                                       accept="image/*">
+                                <label class="input-group-text" for="id_image">
+                                    <i class="fas fa-folder-open"></i>
+                                </label>
+                            </div>
+                            <small class="text-muted">
+                                Поддерживаются JPG, PNG, GIF, WebP до 10MB
+                            </small>
+                            
+                            {% if form.image.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.image.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Теги -->
+                        <div class="mb-3">
+                            <label for="tags" class="form-label fw-bold">
+                                <i class="fas fa-tags"></i> Теги
+                            </label>
+                            <input type="text" 
+                                   name="tags" 
+                                   id="tags" 
+                                   class="form-control" 
+                                   value="{{ post.tags|default:'' }}"
+                                   placeholder="python django programming">
+                            <small class="text-muted">
+                                Введите теги через пробел
+                            </small>
+                        </div>
+                        
+                        <!-- Сообщения об ошибках -->
+                        {% if form.errors %}
+                            <div class="alert alert-danger mt-3">
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Ошибки в форме:
+                                </h6>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <div class="mb-1">
+                                            <strong>{{ field.label }}:</strong> {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <div class="mb-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a href="{% url 'post_detail' post.pk %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'delete_post' post.pk %}" 
+                                   class="btn btn-outline-danger"
+                                   onclick="return confirm('Вы уверены, что хотите удалить этот пост?')">
+                                    <i class="fas fa-trash"></i> Удалить
+                                </a>
+                                <button type="submit" class="btn btn-warning" id="saveBtn">
+                                    <i class="fas fa-save"></i> Сохранить изменения
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Счетчик символов
+    const textarea = document.getElementById('id_content');
+    const charCount = document.getElementById('charCount');
+    
+    if (textarea && charCount) {
+        textarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length + '/5000';
+            
+            // Подсветка при приближении к лимиту
+            if (length > 4500) {
+                charCount.style.color = '#dc3545';
+            } else if (length > 4000) {
+                charCount.style.color = '#fd7e14';
+            } else {
+                charCount.style.color = '#6c757d';
+            }
+        });
+        
+        // Инициализация счетчика
+        textarea.dispatchEvent(new Event('input'));
+    }
+    
+    // Валидация формы
+    const form = document.getElementById('editForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const content = document.getElementById('id_content');
+            
+            if (!content.value.trim()) {
+                e.preventDefault();
+                alert('Пожалуйста, добавьте текст поста');
+                content.focus();
+                return false;
+            }
+            
+            // Предупреждение об удалении изображения
+            const removeImageCheckbox = document.getElementById('remove_image');
+            if (removeImageCheckbox && removeImageCheckbox.checked) {
+                if (!confirm('Вы уверены, что хотите удалить изображение?')) {
+                    e.preventDefault();
+                    removeImageCheckbox.checked = false;
+                    return false;
+                }
+            }
+            
+            // Индикатор загрузки
+            const saveBtn = document.getElementById('saveBtn');
+            if (saveBtn) {
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+                saveBtn.disabled = true;
+            }
+            
+            return true;
+        });
+    }
+    
+    // Обработка загрузки изображения
+    const imageInput = document.getElementById('id_image');
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                
+                if (file.size > maxSize) {
+                    alert('Файл слишком большой. Максимальный размер: 10MB');
+                    this.value = '';
+                    return;
+                }
+                
+                // Проверка типа файла
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Пожалуйста, выберите изображение (JPG, PNG, GIF или WebP)');
+                    this.value = '';
+                    return;
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+    .form-control:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+    }
+    
+    .img-thumbnail {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+    }
+</style>
+{% endblock %}

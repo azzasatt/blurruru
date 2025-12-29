@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{ profile.theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки • {{ user.username }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+        /* ========== ОСНОВНЫЕ СТИЛИ ДЛЯ СТРАНИЦЫ НАСТРОЕК ========== */
+        
+        .settings-page {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: calc(100vh - 60px);
+            background-color: var(--bg-primary);
+        }
+
+        /* Левая панель навигации */
+        .settings-sidebar {
+            border-right: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            padding: 30px 0;
+            position: sticky;
+            top: 60px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 25px 25px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-title {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .settings-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0 20px;
+        }
+
+        .nav-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding: 0 15px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: rgba(138, 43, 226, 0.1);
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 60%;
+            background-color: var(--accent-color);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .nav-icon {
+            width: 24px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-text {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .nav-badge {
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .logout-item {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .logout-item .nav-item {
+            color: #ff4757;
+        }
+
+        .logout-item .nav-item:hover {
+            background-color: rgba(255, 71, 87, 0.1);
+        }
+
+        /* Основное содержимое */
+        .settings-content {
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .settings-header {
+            margin-bottom: 40px;
+        }
+
+        .settings-title {
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-description {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Карточки настроек */
+        .settings-card {
+            background-color: var(--bg-secondary);
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .settings-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Формы и элементы ввода */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: var(--accent-color);
+            width: 18px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238a2be2' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+            padding-right: 45px;
+            cursor: pointer;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .input-with-icon .form-input {
+            padding-left: 45px;
+        }
+
+        .form-note {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        /* Переключатели (toggles) */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: background-color 0.2s;
+        }
+
+        .toggle-group:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        .toggle-label {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .toggle-name {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .toggle-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-width: 500px;
+        }
+
+        /* Кастомные переключатели */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--bg-primary);
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Кнопки */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(255, 71, 87, 0.1);
+        }
+
+        /* Вкладки внутри карточек */
+        .settings-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .settings-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .settings-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .settings-tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Списки (подписчики, заблокированные и т.д.) */
+        .users-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px;
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .user-item:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .avatar-default {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .user-handle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .user-action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-follow {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-follow:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-unfollow {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-unfollow:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-block {
+            background-color: transparent;
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-block:hover {
+            background-color: rgba(255, 71, 87, 0.1);
+        }
+
+        .btn-unblock {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-unblock:hover {
+            background-color: rgba(46, 204, 113, 0.2);
+        }
+
+        /* Пустые состояния */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--border-color);
+        }
+
+        .empty-title {
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-description {
+            font-size: 1rem;
+            max-width: 400px;
+            margin: 0 auto 20px;
+            line-height: 1.5;
+        }
+
+        /* Модальные окна подтверждения */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background-color: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-icon.warning {
+            color: #ff9500;
+        }
+
+        .modal-icon.danger {
+            color: #ff4757;
+        }
+
+        .modal-icon.success {
+            color: #2ecc71;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .modal-description {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Анимация загрузки */
+        .loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Тематический переключатель */
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .theme-preview {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .theme-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .theme-name {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .theme-status {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Индикаторы прогресса */
+        .progress-bar {
+            height: 6px;
+            background-color: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .settings-page {
+                grid-template-columns: 250px 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .settings-page {
+                grid-template-columns: 1fr;
+            }
+            
+            .settings-sidebar {
+                display: none;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            
+            .settings-content {
+                padding: 20px;
+            }
+            
+            .settings-card {
+                padding: 20px;
+            }
+            
+            .user-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .user-actions {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .settings-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .settings-tab {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Кастомный скроллбар */
+        .settings-sidebar::-webkit-scrollbar,
+        .settings-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .settings-sidebar::-webkit-scrollbar-track,
+        .settings-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .settings-sidebar::-webkit-scrollbar-thumb,
+        .settings-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .settings-sidebar::-webkit-scrollbar-thumb:hover,
+        .settings-content::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        /* Анимации для уведомлений */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 16px 20px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-color);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 350px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left-color: #2ecc71;
+        }
+
+        .notification.error {
+            border-left-color: #ff4757;
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification-icon {
+            font-size: 1.2rem;
+        }
+
+        .notification.success .notification-icon {
+            color: #2ecc71;
+        }
+
+        .notification.error .notification-icon {
+            color: #ff4757;
+        }
+
+        .notification-text {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="settings-page">
+        <!-- Левая панель навигации -->
+        <aside class="settings-sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title"><i class="fas fa-sliders-h"></i> Настройки</h1>
+                <p class="sidebar-subtitle">Управление учетной записью {{ user.username }}</p>
+            </div>
+            
+            <nav class="settings-nav">
+                <!-- Учетная запись -->
+                <div class="nav-section">
+                    <h3 class="section-title">Учетная запись</h3>
+                    <a href="#" class="nav-item active" data-tab="profile">
+                        <span class="nav-icon"><i class="fas fa-user"></i></span>
+                        <span class="nav-text">Профиль</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="security">
+                        <span class="nav-icon"><i class="fas fa-shield-alt"></i></span>
+                        <span class="nav-text">Безопасность</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="privacy">
+                        <span class="nav-icon"><i class="fas fa-lock"></i></span>
+                        <span class="nav-text">Приватность</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="notifications">
+                        <span class="nav-icon"><i class="fas fa-bell"></i></span>
+                        <span class="nav-text">Уведомления</span>
+                        <span class="nav-badge">{% if unread_notifications %}{{ unread_notifications }}{% else %}0{% endif %}</span>
+                    </a>
+                </div>
+                
+                <!-- Социальное -->
+                <div class="nav-section">
+                    <h3 class="section-title">Социальное</h3>
+                    <a href="#" class="nav-item" data-tab="followers">
+                        <span class="nav-icon"><i class="fas fa-users"></i></span>
+                        <span class="nav-text">Подписчики</span>
+                        <span class="nav-badge">{{ followers_count }}</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="following">
+                        <span class="nav-icon"><i class="fas fa-user-plus"></i></span>
+                        <span class="nav-text">Подписки</span>
+                        <span class="nav-badge">{{ following_count }}</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="blocked">
+                        <span class="nav-icon"><i class="fas fa-ban"></i></span>
+                        <span class="nav-text">Заблокированные</span>
+                        <span class="nav-badge">{{ blocked_count }}</span>
+                    </a>
+                </div>
+                
+                <!-- Контент -->
+                <div class="nav-section">
+                    <h3 class="section-title">Контент</h3>
+                    <a href="#" class="nav-item" data-tab="posts">
+                        <span class="nav-icon"><i class="fas fa-file-alt"></i></span>
+                        <span class="nav-text">Мои посты</span>
+                        <span class="nav-badge">{{ posts_count }}</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="drafts">
+                        <span class="nav-icon"><i class="fas fa-edit"></i></span>
+                        <span class="nav-text">Черновики</span>
+                        <span class="nav-badge">{{ drafts_count }}</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="saved">
+                        <span class="nav-icon"><i class="fas fa-bookmark"></i></span>
+                        <span class="nav-text">Сохраненное</span>
+                    </a>
+                </div>
+                
+                <!-- Внешний вид -->
+                <div class="nav-section">
+                    <h3 class="section-title">Внешний вид</h3>
+                    <a href="#" class="nav-item" data-tab="appearance">
+                        <span class="nav-icon"><i class="fas fa-palette"></i></span>
+                        <span class="nav-text">Тема и оформление</span>
+                    </a>
+                </div>
+                
+                <!-- Выход -->
+                <div class="logout-item">
+                    <a href="{% url 'logout' %}" class="nav-item" id="logout-btn">
+                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
+                        <span class="nav-text">Выйти</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Основное содержимое -->
+        <main class="settings-content">
+            <!-- Профиль -->
+            <div class="settings-card tab-content active" id="profile-tab">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-user-circle"></i> Основная информация</h2>
+                    <p class="card-subtitle">Обновите ваши личные данные</p>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_profile">
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-user"></i> Имя пользователя</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-at input-icon"></i>
+                            <input type="text" class="form-input" name="username" value="{{ user.username }}" placeholder="Ваш уникальный никнейм">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-user-tag"></i> Имя</label>
+                            <input type="text" class="form-input" name="first_name" value="{{ user.first_name }}" placeholder="Ваше имя">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-user-tag"></i> Фамилия</label>
+                            <input type="text" class="form-input" name="last_name" value="{{ user.last_name }}" placeholder="Ваша фамилия">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-envelope"></i> Электронная почта</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" class="form-input" name="email" value="{{ user.email }}" placeholder="your@email.com">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-birthday-cake"></i> Дата рождения</label>
+                        <input type="date" class="form-input" name="birth_date" value="{{ profile.birth_date|date:'Y-m-d' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-globe"></i> Веб-сайт</label>
+                        <input type="url" class="form-input" name="website" value="{{ profile.website }}" placeholder="https://yourwebsite.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-map-marker-alt"></i> Местоположение</label>
+                        <input type="text" class="form-input" name="location" value="{{ profile.location }}" placeholder="Город, страна">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-quote-left"></i> О себе</label>
+                        <textarea class="form-textarea" name="bio" placeholder="Расскажите о себе..." rows="4">{{ profile.bio }}</textarea>
+                        <div class="char-counter"><span id="bio-counter">{{ profile.bio|length }}</span>/500 символов</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-image"></i> Аватар</label>
+                        <input type="file" class="form-input" name="avatar" accept="image/*">
+                        {% if profile.avatar %}
+                        <div style="margin-top: 10px;">
+                            <img src="{{ profile.avatar.url }}" alt="Текущий аватар" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Безопасность -->
+            <div class="settings-card tab-content" id="security-tab">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-shield-alt"></i> Безопасность аккаунта</h2>
+                    <p class="card-subtitle">Управление паролем и безопасностью</p>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_security">
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-key"></i> Текущий пароль</label>
+                        <input type="password" class="form-input" name="current_password" placeholder="Введите текущий пароль">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-key"></i> Новый пароль</label>
+                        <input type="password" class="form-input" name="new_password" placeholder="Введите новый пароль">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-key"></i> Подтвердите новый пароль</label>
+                        <input type="password" class="form-input" name="confirm_password" placeholder="Повторите новый пароль">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Изменить пароль</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Приватность -->
+            <div class="settings-card tab-content" id="privacy-tab">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-lock"></i> Настройки приватности</h2>
+                    <p class="card-subtitle">Контроль над конфиденциальностью</p>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_privacy">
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-eye"></i> Кто может видеть мои посты?</label>
+                        <select class="form-select" name="post_visibility">
+                            <option value="public" {% if profile.privacy_settings.post_visibility == 'public' %}selected{% endif %}>Все пользователи</option>
+                            <option value="followers" {% if profile.privacy_settings.post_visibility == 'followers' %}selected{% endif %}>Только подписчики</option>
+                            <option value="private" {% if profile.privacy_settings.post_visibility == 'private' %}selected{% endif %}>Только я</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-user-plus"></i> Кто может подписываться на меня?</label>
+                        <select class="form-select" name="allow_follow">
+                            <option value="everyone" {% if profile.privacy_settings.allow_follow == 'everyone' %}selected{% endif %}>Все пользователи</option>
+                            <option value="approved" {% if profile.privacy_settings.allow_follow == 'approved' %}selected{% endif %}>Только по моему разрешению</option>
+                        </select>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <div class="toggle-label">
+                            <span class="toggle-name">Показывать активность в сети</span>
+                            <span class="toggle-description">Другие пользователи смогут видеть, когда вы в сети</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="show_online" {% if profile.privacy_settings.show_online %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <div class="toggle-label">
+                            <span class="toggle-name">Разрешить теги на фото</span>
+                            <span class="toggle-description">Другие пользователи могут отмечать вас на фотографиях</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="allow_tags" {% if profile.privacy_settings.allow_tags %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <div class="toggle-label">
+                            <span class="toggle-name">Получать личные сообщения</span>
+                            <span class="toggle-description">Разрешить другим пользователям отправлять вам личные сообщения</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="allow_messages" {% if profile.privacy_settings.allow_messages %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-filter"></i> Фильтр контента</label>
+                        <textarea class="form-textarea" name="filtered_tags" placeholder="Введите теги через запятую..." rows="2">
+                            {% if profile.privacy_settings.filtered_tags %}{{ profile.privacy_settings.filtered_tags|join:", " }}{% endif %}
+                        </textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить настройки приватности</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Подписчики -->
+            <div class="settings-card tab-content" id="followers-tab">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-users"></i> Подписчики ({{ followers_count }})</h2>
+                    <p class="card-subtitle">Пользователи, которые подписаны на вас</p>
+                </div>
+                
+                <div class="form-group">
+                    <div class="input-with-icon">
+                        <i class="fas fa-search input-icon"></i>
+                        <input type="text" class="form-input" placeholder="Поиск среди подписчиков...">
+                    </div>
+                </div>
+                
+                <div class="users-list">
+                    {% for follow in followers %}
+                    <div class="user-item">
+                        <div class="user-info">
+                            {% if follow.follower.profile.avatar %}
+                            <img src="{{ follow.follower.profile.avatar.url }}" alt="Аватар" class="user-avatar">
+                            {% else %}
+                            <div class="avatar-default">{{ follow.follower.username|first|upper }}</div>
+                            {% endif %}
+                            <div class="user-details">
+                                <span class="user-name">
+                                    {% if follow.follower.get_full_name %}
+                                        {{ follow.follower.get_full_name }}
+                                    {% else %}
+                                        {{ follow.follower.username }}
+                                    {% endif %}
+                                </span>
+                                <span class="user-handle">@{{ follow.follower.username }}</span>
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            <form method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="block_user">
+                                <input type="hidden" name="user_id" value="{{ follow.follower.id }}">
+                                <button type="submit" class="user-action-btn btn-block">Заблокировать</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-users"></i></div>
+                        <h3 class="empty-title">Нет подписчиков</h3>
+                        <p class="empty-description">Когда на вас подпишутся, они появятся здесь</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Заблокированные -->
+            <div class="settings-card tab-content" id="blocked-tab">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-ban"></i> Заблокированные пользователи ({{ blocked_count }})</h2>
+                    <p class="card-subtitle">Пользователи, которых вы заблокировали</p>
+                </div>
+                
+                <div class="users-list">
+                    {% for blocked in blocked_users %}
+                    <div class="user-item">
+                        <div class="user-info">
+                            {% if blocked.blocked.profile.avatar %}
+                            <img src="{{ blocked.blocked.profile.avatar.url }}" alt="Аватар" class="user-avatar">
+                            {% else %}
+                            <div class="avatar-default">{{ blocked.blocked.username|first|upper }}</div>
+                            {% endif %}
+                            <div class="user-details">
+                                <span class="user-name">
+                                    {% if blocked.blocked.get_full_name %}
+                                        {{ blocked.blocked.get_full_name }}
+                                    {% else %}
+                                        {{ blocked.blocked.username }}
+                                    {% endif %}
+                                </span>
+                                <span class="user-handle">@{{ blocked.blocked.username }}</span>
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            <form method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="unblock_user">
+                                <input type="hidden" name="user_id" value="{{ blocked.blocked.id }}">
+                                <button type="submit" class="user-action-btn btn-unblock">Разблокировать</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-ban"></i></div>
+                        <h3 class="empty-title">Нет заблокированных пользователей</h3>
+                        <p class="empty-description">Вы еще никого не блокировали</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Внешний вид -->
+            <div class="settings-card tab-content" id="appearance-tab">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-palette"></i> Тема и оформление</h2>
+                    <p class="card-subtitle">Настройте внешний вид платформы</p>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_theme">
+                    
+                    <div class="theme-toggle-container">
+                        <div class="theme-preview">
+                            <div class="theme-icon">
+                                <i class="fas fa-{% if profile.theme == 'dark' %}moon{% else %}sun{% endif %}"></i>
+                            </div>
+                            <div class="theme-info">
+                                <span class="theme-name">
+                                    {% if profile.theme == 'dark' %}Темная тема{% else %}Светлая тема{% endif %}
+                                </span>
+                                <span class="theme-status">Активна</span>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="theme" value="{% if profile.theme == 'dark' %}light{% else %}dark{% endif %}" 
+                                   {% if profile.theme == 'dark' %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Применить настройки</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Уведомления Django messages -->
+    {% if messages %}
+    <div class="notification show">
+        <div class="notification-content">
+            <i class="fas fa-check-circle notification-icon"></i>
+            <span class="notification-text">
+                {% for message in messages %}
+                {{ message }}
+                {% endfor %}
+            </span>
+        </div>
+    </div>
+    {% endif %}
+    
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Навигация по вкладкам
+            const navItems = document.querySelectorAll('.nav-item');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Убираем активный класс у всех элементов
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Добавляем активный класс текущему элементу
+                    this.classList.add('active');
+                    
+                    // Показываем соответствующую вкладку
+                    const tabId = this.getAttribute('data-tab');
+                    const targetTab = document.getElementById(`${tabId}-tab`);
+                    if (targetTab) {
+                        targetTab.classList.add('active');
+                    }
+                });
+            });
+            
+            // Вкладки уведомлений
+            const notificationTabs = document.querySelectorAll('.settings-tab[data-notification-tab]');
+            const notificationContents = document.querySelectorAll('#notifications-tab .tab-content');
+            
+            notificationTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    notificationTabs.forEach(t => t.classList.remove('active'));
+                    notificationContents.forEach(c => c.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-notification-tab');
+                    const targetContent = document.getElementById(`${tabId}-tab`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+            
+            // Переключение темы
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.addEventListener('change', function() {
+                const isDark = this.checked;
+                document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            });
+            
+            // Выбор цвета
+            const colorButtons = document.querySelectorAll('[data-color]');
+            colorButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const color = this.getAttribute('data-color');
+                    document.documentElement.style.setProperty('--accent-color', color);
+                    document.documentElement.style.setProperty('--accent-hover', this.adjustColor(color, 20));
+                    localStorage.setItem('accent-color', color);
+                    
+                    colorButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Счетчик символов для биографии
+            const bioTextarea = document.querySelector('textarea');
+            const bioCounter = document.getElementById('bio-counter');
+            
+            if (bioTextarea && bioCounter) {
+                bioTextarea.addEventListener('input', function() {
+                    const count = this.value.length;
+                    bioCounter.textContent = count;
+                    
+                    if (count > 480) {
+                        bioCounter.style.color = '#ff4757';
+                    } else if (count > 400) {
+                        bioCounter.style.color = '#ff9500';
+                    } else {
+                        bioCounter.style.color = 'var(--text-secondary)';
+                    }
+                });
+            }
+            
+            // Модальное окно выхода
+            const logoutBtn = document.getElementById('logout-btn');
+            const logoutModal = document.getElementById('logout-modal');
+            const cancelLogout = document.getElementById('cancel-logout');
+            const confirmLogout = document.getElementById('confirm-logout');
+            
+            if (logoutBtn && logoutModal) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logoutModal.style.display = 'flex';
+                });
+                
+                cancelLogout.addEventListener('click', function() {
+                    logoutModal.style.display = 'none';
+                });
+                
+                confirmLogout.addEventListener('click', function() {
+                    // Здесь должна быть логика выхода
+                    logoutModal.style.display = 'none';
+                    showNotification('Вы успешно вышли из аккаунта', 'success');
+                    
+                    // Перенаправление на страницу входа
+                    setTimeout(() => {
+                        window.location.href = '/login/';
+                    }, 1500);
+                });
+                
+                // Закрытие модального окна при клике вне его
+                logoutModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        logoutModal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Кнопки сохранения
+            const saveButtons = document.querySelectorAll('.btn-primary:not(#confirm-logout)');
+            saveButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const originalText = this.textContent;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+                    this.disabled = true;
+                    
+                    // Имитация сохранения
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.disabled = false;
+                        showNotification('Настройки успешно сохранены!', 'success');
+                    }, 1000);
+                });
+            });
+            
+            // Функция уведомлений
+            function showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                const icon = notification.querySelector('.notification-icon');
+                const text = notification.querySelector('.notification-text');
+                
+                notification.className = 'notification';
+                notification.classList.add(type);
+                
+                icon.className = 'fas notification-icon';
+                if (type === 'success') {
+                    icon.classList.add('fa-check-circle');
+                } else if (type === 'error') {
+                    icon.classList.add('fa-exclamation-circle');
+                }
+                
+                text.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Функция для изменения цвета
+            function adjustColor(color, amount) {
+                let usePound = false;
+                
+                if (color[0] === "#") {
+                    color = color.slice(1);
+                    usePound = true;
+                }
+                
+                const num = parseInt(color, 16);
+                let r = (num >> 16) + amount;
+                let g = ((num >> 8) & 0x00FF) + amount;
+                let b = (num & 0x0000FF) + amount;
+                
+                r = Math.min(Math.max(0, r), 255);
+                g = Math.min(Math.max(0, g), 255);
+                b = Math.min(Math.max(0, b), 255);
+                
+                return (usePound ? "#" : "") + (b | (g << 8) | (r << 16)).toString(16).padStart(6, '0');
+            }
+            
+            // Восстановление настроек из localStorage
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                document.body.setAttribute('data-theme', savedTheme);
+                themeToggle.checked = savedTheme === 'dark';
+            }
+            
+            const savedColor = localStorage.getItem('accent-color');
+            if (savedColor) {
+                document.documentElement.style.setProperty('--accent-color', savedColor);
+                document.documentElement.style.setProperty('--accent-hover', adjustColor(savedColor, 20));
+                
+                colorButtons.forEach(btn => {
+                    if (btn.getAttribute('data-color') === savedColor) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Редактирование профиля - Blurr{% endblock %}
+
+{% block content %}
+<div class="edit-profile-container">
+    <div class="edit-profile-header">
+        <a href="{% url 'profile' profile_user.username %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Назад к профилю
+        </a>
+        <h1 class="edit-profile-title">
+            <i class="fas fa-user-edit"></i> Редактирование профиля
+        </h1>
+    </div>
+
+    <div class="edit-profile-content">
+        <!-- Левая колонка - настройки -->
+        <div class="settings-sidebar">
+            <div class="settings-menu">
+                <a href="#profile" class="settings-item active" data-tab="profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Основная информация</span>
+                </a>
+                <a href="#avatar" class="settings-item" data-tab="avatar">
+                    <i class="fas fa-camera"></i>
+                    <span>Аватар и обложка</span>
+                </a>
+                <a href="#privacy" class="settings-item" data-tab="privacy">
+                    <i class="fas fa-lock"></i>
+                    <span>Приватность</span>
+                </a>
+                <a href="#security" class="settings-item" data-tab="security">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Безопасность</span>
+                </a>
+                <a href="#notifications" class="settings-item" data-tab="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Уведомления</span>
+                </a>
+            </div>
+            
+            <div class="preview-card">
+                <h3><i class="fas fa-eye"></i> Предпросмотр</h3>
+                <div class="preview-avatar">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="Preview" id="avatar-preview" class="preview-img">
+                    {% else %}
+                        <div class="preview-default" id="avatar-preview">
+                            {{ profile_user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <p class="preview-username">{{ profile_user.username }}</p>
+                <p class="preview-bio" id="bio-preview">
+                    {% if profile.bio %}
+                        {{ profile.bio|truncatechars:50 }}
+                    {% else %}
+                        Ваша биография появится здесь
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Правая колонка - формы -->
+        <div class="settings-content">
+            <!-- Вкладка основной информации -->
+            <div class="settings-tab active" id="profile-tab">
+                <form method="post" enctype="multipart/form-data" class="profile-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-id-card"></i> Основная информация
+                        </h3>
+                        
+                        <!-- Имя пользователя -->
+                        <div class="form-group">
+                            <label for="id_username" class="form-label">
+                                <i class="fas fa-at"></i> Имя пользователя
+                            </label>
+                            <input type="text" 
+                                   id="id_username" 
+                                   class="form-input" 
+                                   value="{{ profile_user.username }}"
+                                   disabled>
+                            <small class="form-note">Имя пользователя нельзя изменить</small>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label for="id_email" class="form-label">
+                                <i class="fas fa-envelope"></i> Email адрес
+                            </label>
+                            <input type="email" 
+                                   id="id_email" 
+                                   class="form-input" 
+                                   value="{{ profile_user.email|default:'Не указан' }}"
+                                   disabled>
+                            <small class="form-note">Email можно изменить в настройках безопасности</small>
+                        </div>
+                        
+                        <!-- Биография -->
+                        <div class="form-group">
+                            <label for="id_bio" class="form-label">
+                                <i class="fas fa-pen"></i> Биография
+                            </label>
+                            <textarea name="bio" 
+                                      id="id_bio" 
+                                      class="form-textarea" 
+                                      rows="4"
+                                      placeholder="Расскажите о себе, своих интересах, увлечениях..."
+                                      maxlength="500">{{ profile.bio|default:'' }}</textarea>
+                            <div class="char-counter">
+                                <span id="bio-count">0</span>/500 символов
+                            </div>
+                            <small class="form-note">Максимум 500 символов</small>
+                        </div>
+                        
+                        <!-- Локация -->
+                        <div class="form-group">
+                            <label for="id_location" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Местоположение
+                            </label>
+                            <input type="text" 
+                                   name="location" 
+                                   id="id_location" 
+                                   class="form-input" 
+                                   value="{{ profile.location|default:'' }}"
+                                   placeholder="Город, страна">
+                        </div>
+                        
+                        <!-- Веб-сайт -->
+                        <div class="form-group">
+                            <label for="id_website" class="form-label">
+                                <i class="fas fa-globe"></i> Веб-сайт
+                            </label>
+                            <input type="url" 
+                                   name="website" 
+                                   id="id_website" 
+                                   class="form-input" 
+                                   value="{{ profile.website|default:'' }}"
+                                   placeholder="https://example.com">
+                        </div>
+                    </div>
+                    
+                    <!-- Дополнительные настройки -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-sliders-h"></i> Дополнительные настройки
+                        </h3>
+                        
+                        <!-- Темная тема -->
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" 
+                                   id="id_dark_mode" 
+                                   class="form-checkbox" 
+                                   checked>
+                            <label for="id_dark_mode" class="checkbox-label">
+                                <i class="fas fa-moon"></i> Всегда использовать темную тему
+                            </label>
+                        </div>
+                        
+                        <!-- Язык -->
+                        <div class="form-group">
+                            <label for="id_language" class="form-label">
+                                <i class="fas fa-language"></i> Язык интерфейса
+                            </label>
+                            <select id="id_language" class="form-select">
+                                <option value="ru" selected>Русский</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Кнопки сохранения -->
+                    <div class="form-actions">
+                        <a href="{% url 'profile' profile_user.username %}" class="btn-cancel">
+                            <i class="fas fa-times"></i> Отмена
+                        </a>
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Сохранить изменения
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Вкладка аватара -->
+            <div class="settings-tab" id="avatar-tab">
+                <div class="avatar-upload-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-user-circle"></i> Аватар профиля
+                    </h3>
+                    
+                    <div class="avatar-upload-area">
+                        <div class="upload-container">
+                            <div class="upload-preview">
+                                {% if profile.avatar %}
+                                    <img src="{{ profile.avatar.url }}" alt="Текущий аватар" id="current-avatar">
+                                {% else %}
+                                    <div class="upload-placeholder">
+                                        <i class="fas fa-user"></i>
+                                        <p>Нет аватара</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="upload-controls">
+                                <label for="id_avatar" class="btn-upload">
+                                    <i class="fas fa-cloud-upload-alt"></i> Загрузить новое фото
+                                    <input type="file" 
+                                           name="avatar" 
+                                           id="id_avatar" 
+                                           accept="image/*" 
+                                           class="file-input">
+                                </label>
+                                
+                                <div class="upload-notes">
+                                    <p><i class="fas fa-info-circle"></i> Рекомендуемый размер: 400x400px</p>
+                                    <p><i class="fas fa-info-circle"></i> Форматы: JPG, PNG, GIF</p>
+                                    <p><i class="fas fa-info-circle"></i> Максимальный размер: 5MB</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="avatar-presets">
+                            <h4>Или выберите из шаблонов:</h4>
+                            <div class="presets-grid">
+                                <div class="preset" data-color="purple">
+                                    <div class="preset-avatar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                        {{ profile_user.username|first|upper }}
+                                    </div>
+                                </div>
+                                <div class="preset" data-color="blue">
+                                    <div class="preset-avatar" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+                                        {{ profile_user.username|first|upper }}
+                                    </div>
+                                </div>
+                                <div class="preset" data-color="green">
+                                    <div class="preset-avatar" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                                        {{ profile_user.username|first|upper }}
+                                    </div>
+                                </div>
+                                <div class="preset" data-color="red">
+                                    <div class="preset-avatar" style="background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);">
+                                        {{ profile_user.username|first|upper }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Остальные вкладки (заглушки) -->
+            <div class="settings-tab" id="privacy-tab">
+                <div class="empty-tab">
+                    <i class="fas fa-lock fa-3x"></i>
+                    <h3>Настройки приватности</h3>
+                    <p>Эта функция появится в следующем обновлении</p>
+                </div>
+            </div>
+            
+            <div class="settings-tab" id="security-tab">
+                <div class="empty-tab">
+                    <i class="fas fa-shield-alt fa-3x"></i>
+                    <h3>Настройки безопасности</h3>
+                    <p>Эта функция появится в следующем обновлении</p>
+                </div>
+            </div>
+            
+            <div class="settings-tab" id="notifications-tab">
+                <div class="empty-tab">
+                    <i class="fas fa-bell fa-3x"></i>
+                    <h3>Настройки уведомлений</h3>
+                    <p>Эта функция появится в следующем обновлении</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Переключение вкладок
+    document.querySelectorAll('.settings-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Убираем активный класс у всех
+            document.querySelectorAll('.settings-item').forEach(i => {
+                i.classList.remove('active');
+            });
+            document.querySelectorAll('.settings-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Добавляем активный класс текущему
+            this.classList.add('active');
+            
+            // Показываем соответствующую вкладку
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId + '-tab').classList.add('active');
+        });
+    });
+    
+    // Счетчик символов для биографии
+    const bioTextarea = document.getElementById('id_bio');
+    const bioCounter = document.getElementById('bio-count');
+    const bioPreview = document.getElementById('bio-preview');
+    
+    function updateBioCounter() {
+        const count = bioTextarea.value.length;
+        bioCounter.textContent = count;
+        
+        // Обновляем предпросмотр
+        if (bioTextarea.value.trim()) {
+            bioPreview.textContent = bioTextarea.value.substring(0, 50) + 
+                                    (bioTextarea.value.length > 50 ? '...' : '');
+        } else {
+            bioPreview.textContent = 'Ваша биография появится здесь';
+        }
+        
+        // Меняем цвет если близко к лимиту
+        if (count > 450) {
+            bioCounter.style.color = '#e74c3c';
+        } else if (count > 400) {
+            bioCounter.style.color = '#f39c12';
+        } else {
+            bioCounter.style.color = '';
+        }
+    }
+    
+    bioTextarea.addEventListener('input', updateBioCounter);
+    updateBioCounter(); // Инициализация
+    
+    // Предпросмотр аватара
+    const avatarInput = document.getElementById('id_avatar');
+    const avatarPreview = document.getElementById('avatar-preview');
+    
+    avatarInput?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (avatarPreview.tagName === 'IMG') {
+                    avatarPreview.src = e.target.result;
+                } else {
+                    // Если это div, заменяем на img
+                    const newImg = document.createElement('img');
+                    newImg.src = e.target.result;
+                    newImg.className = 'preview-img';
+                    newImg.alt = 'Preview';
+                    newImg.id = 'avatar-preview';
+                    avatarPreview.parentNode.replaceChild(newImg, avatarPreview);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Выбор шаблонного аватара
+    document.querySelectorAll('.preset').forEach(preset => {
+        preset.addEventListener('click', function() {
+            const color = this.getAttribute('data-color');
+            const avatar = this.querySelector('.preset-avatar');
+            
+            // Копируем стиль
+            const preview = document.getElementById('avatar-preview');
+            if (preview.tagName === 'DIV') {
+                preview.style.background = avatar.style.background;
+            }
+            
+            // Можно добавить отправку цвета на сервер
+            console.log('Выбран цвет:', color);
+        });
+    });
+    
+    // Валидация формы
+    document.querySelector('.profile-form')?.addEventListener('submit', function(e) {
+        const bio = document.getElementById('id_bio').value;
+        if (bio.length > 500) {
+            e.preventDefault();
+            alert('Биография не должна превышать 500 символов!');
+        }
+    });
+</script>
+{% endblock %}

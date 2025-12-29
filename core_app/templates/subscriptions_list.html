@@ -1,0 +1,331 @@
+<!-- templates/core_app/subscriptions_list.html -->
+{% extends 'core_app/subscriptions.html' %}
+
+{% block title %}Мои подписки{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .subscriptions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 400px;
+    }
+
+    .subscription-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .subscription-card:hover {
+        border-color: var(--accent-blue);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .subscription-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        border: 2px solid var(--accent-blue);
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .subscription-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .subscription-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .subscription-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .subscription-handle {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .subscription-meta {
+        display: flex;
+        gap: 16px;
+        color: var(--text-secondary);
+        font-size: 13px;
+    }
+
+    .subscription-actions {
+        display: flex;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+
+    .action-btn {
+        padding: 8px 16px;
+        border-radius: 16px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .unsubscribe-btn {
+        background: rgba(249, 24, 128, 0.1);
+        border: 1px solid var(--accent-pink);
+        color: var(--accent-pink);
+    }
+
+    .unsubscribe-btn:hover {
+        background: var(--accent-pink);
+        color: white;
+    }
+
+    .notifications-btn {
+        background: rgba(29, 161, 242, 0.1);
+        border: 1px solid var(--accent-blue);
+        color: var(--accent-blue);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .notifications-btn:hover {
+        background: var(--accent-blue);
+        color: white;
+    }
+
+    .notifications-btn.muted {
+        background: rgba(142, 142, 147, 0.1);
+        border-color: #8E8E93;
+        color: #8E8E93;
+    }
+
+    .no-subscriptions {
+        text-align: center;
+        padding: 80px 40px;
+        background: var(--bg-card);
+        border-radius: 32px;
+        border: 2px dashed var(--border-color);
+        margin-top: 40px;
+    }
+
+    .no-subscriptions-icon {
+        font-size: 64px;
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        opacity: 0.3;
+    }
+
+    .no-subscriptions-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+    }
+
+    .no-subscriptions-text {
+        color: var(--text-secondary);
+        font-size: 16px;
+        line-height: 1.5;
+        max-width: 400px;
+        margin: 0 auto 32px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="subscriptions-page">
+    <div class="subscriptions-container">
+        <!-- Левая колонка (та же что в subscriptions.html) -->
+        <div class="subscriptions-sidebar">
+            <!-- ... sidebar content from subscriptions.html ... -->
+        </div>
+        
+        <!-- Центральная колонка - список подписок -->
+        <div class="feed-main">
+            <div class="feed-header">
+                <h2 class="feed-title">
+                    <span class="feed-title-icon">👥</span>
+                    <span>Мои подписки</span>
+                </h2>
+            </div>
+            
+            <div class="subscriptions-list">
+                {% if subscriptions %}
+                    {% for subscription in subscriptions %}
+                    <div class="subscription-card" data-subscription-id="{{ subscription.id }}">
+                        <a href="{% url 'profile' subscription.subscribed_to.username %}" class="subscription-avatar">
+                            {% if subscription.subscribed_to.profile.avatar %}
+                                <img src="{{ subscription.subscribed_to.profile.avatar.url }}" alt="{{ subscription.subscribed_to.username }}">
+                            {% else %}
+                                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 800;">
+                                    {{ subscription.subscribed_to.username|first|upper }}
+                                </div>
+                            {% endif %}
+                        </a>
+                        
+                        <div class="subscription-info">
+                            <div class="subscription-name">
+                                {{ subscription.subscribed_to.get_full_name|default:subscription.subscribed_to.username }}
+                            </div>
+                            <div class="subscription-handle">
+                                @{{ subscription.subscribed_to.username }}
+                            </div>
+                            <div class="subscription-meta">
+                                <span>Подписан с {{ subscription.created_at|date:"d.m.Y" }}</span>
+                                {% if subscription.subscribed_to.profile.followers_count %}
+                                <span>👥 {{ subscription.subscribed_to.profile.followers_count }} подписчиков</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="subscription-actions">
+                            <button class="notifications-btn {% if not subscription.notifications %}muted{% endif %}" 
+                                    data-subscription-id="{{ subscription.id }}">
+                                <span>🔔</span>
+                                <span>{% if subscription.notifications %}Вкл{% else %}Выкл{% endif %}</span>
+                            </button>
+                            
+                            <button class="unsubscribe-btn" data-user-id="{{ subscription.subscribed_to.id }}">
+                                <span>Отписаться</span>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Пагинация -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="pagination" style="margin-top: 32px; display: flex; justify-content: center; gap: 8px;">
+                        {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}" class="action-btn" style="background: var(--bg-secondary); color: var(--text-primary); text-decoration: none;">← Назад</a>
+                        {% endif %}
+                        
+                        <span class="action-btn" style="background: var(--accent-blue); color: white;">{{ page_obj.number }}</span>
+                        
+                        {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="action-btn" style="background: var(--bg-secondary); color: var(--text-primary); text-decoration: none;">Вперед →</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                {% else %}
+                    <div class="no-subscriptions">
+                        <div class="no-subscriptions-icon">👥</div>
+                        <h3 class="no-subscriptions-title">Нет подписок</h3>
+                        <p class="no-subscriptions-text">
+                            Вы еще не подписались ни на одного пользователя.<br>
+                            Найдите интересных людей и начните следить за их обновлениями.
+                        </p>
+                        <a href="{% url 'search' %}" class="empty-feed-btn">
+                            <span>🔍</span>
+                            <span>Найти людей</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Правая колонка (та же что в subscriptions.html) -->
+        <div class="recommendations-sidebar">
+            <!-- ... recommendations from subscriptions.html ... -->
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Управление уведомлениями
+    document.querySelectorAll('.notifications-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const subscriptionId = this.dataset.subscriptionId;
+            const isMuted = this.classList.contains('muted');
+            
+            try {
+                const response = await fetch(`/api/toggle-notifications/${subscriptionId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        if (data.notifications) {
+                            this.classList.remove('muted');
+                            this.innerHTML = '<span>🔔</span><span>Вкл</span>';
+                        } else {
+                            this.classList.add('muted');
+                            this.innerHTML = '<span>🔕</span><span>Выкл</span>';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+            }
+        });
+    });
+    
+    // Отписка
+    document.querySelectorAll('.unsubscribe-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const userId = this.dataset.userId;
+            const card = this.closest('.subscription-card');
+            
+            if (confirm('Вы действительно хотите отписаться?')) {
+                try {
+                    const response = await fetch(`/api/toggle-subscription/${userId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success && !data.is_subscribed) {
+                            // Анимация удаления
+                            card.style.opacity = '0';
+                            card.style.transform = 'translateX(100px)';
+                            
+                            setTimeout(() => {
+                                card.remove();
+                                updateStats(data.stats);
+                            }, 300);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                }
+            }
+        });
+    });
+    
+    function getCookie(name) {
+        // ... same as before ...
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,795 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление • {{ community.name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-color: #8a2be2;
+            --accent-hover: #9b3df2;
+            --border-color: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Шапка */
+        .manage-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.1), transparent);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .community-avatar-medium {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .avatar-default-medium {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .header-text h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header-text p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .danger-zone {
+            padding: 10px 20px;
+            background-color: rgba(255, 71, 87, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 8px;
+            color: #ff4757;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .danger-zone:hover {
+            background-color: rgba(255, 71, 87, 0.2);
+        }
+        
+        /* Основное содержимое */
+        .manage-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        /* Навигация управления */
+        .manage-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        
+        .manage-tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .manage-tab:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .manage-tab.active {
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+        }
+        
+        /* Карточки управления */
+        .manage-section {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .section-header {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        /* Запросы на вступление */
+        .requests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .request-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .avatar-default-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .user-details h4 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .user-details p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        .request-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .btn-approve {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-approve:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-reject {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-reject:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        /* Участники */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .member-card {
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .member-role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .role-creator {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .role-admin {
+            background-color: rgba(138, 43, 226, 0.2);
+            color: var(--accent-color);
+        }
+        
+        .role-moderator {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+        }
+        
+        .role-member {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+        
+        .member-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-role {
+            flex: 1;
+            padding: 8px 12px;
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        
+        .btn-remove {
+            background-color: rgba(255, 71, 87, 0.1);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+        
+        .btn-remove:hover {
+            background-color: rgba(255, 71, 87, 0.2);
+        }
+        
+        /* Настройки сообщества */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .setting-card {
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .setting-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+        
+        .setting-card.selected {
+            border-color: var(--accent-color);
+            background-color: rgba(138, 43, 226, 0.1);
+        }
+        
+        .setting-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+        
+        .setting-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .setting-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        
+        .empty-title {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .empty-description {
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        /* Кнопки действий */
+        .save-changes {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .save-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(138, 43, 226, 0.3);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .manage-header {
+                padding: 20px;
+            }
+            
+            .header-main {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .manage-container {
+                padding: 20px;
+            }
+            
+            .manage-section {
+                padding: 20px;
+            }
+            
+            .request-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .request-actions {
+                align-self: flex-end;
+            }
+            
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <div class="manage-header">
+        <div class="header-content">
+            <a href="{% url 'community_detail' community.slug %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Назад к сообществу
+            </a>
+            
+            <div class="header-main">
+                <div class="header-info">
+                    {% if community.avatar %}
+                    <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="community-avatar-medium">
+                    {% else %}
+                    <div class="avatar-default-medium" style="background-color: {{ community.avatar_color|default:'#6E8BAA' }};">
+                        {{ community.name|first|upper }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="header-text">
+                        <h1>Управление сообществом</h1>
+                        <p>{{ community.name }} • {{ community.member_count }} участников</p>
+                    </div>
+                </div>
+                
+                <a href="#" class="danger-zone">
+                    <i class="fas fa-exclamation-triangle"></i> Опасная зона
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Основное содержимое -->
+    <div class="manage-container">
+        <!-- Навигация -->
+        <div class="manage-nav">
+            <button class="manage-tab active" data-tab="requests">
+                <i class="fas fa-user-clock"></i> Запросы на вступление
+                {% if pending_requests %}
+                <span style="background-color: var(--accent-color); color: white; padding: 2px 8px; border-radius: 10px; margin-left: 8px; font-size: 0.8rem;">
+                    {{ pending_requests.count }}
+                </span>
+                {% endif %}
+            </button>
+            <button class="manage-tab" data-tab="members">
+                <i class="fas fa-users"></i> Участники
+            </button>
+            <button class="manage-tab" data-tab="settings">
+                <i class="fas fa-cog"></i> Настройки
+            </button>
+            <button class="manage-tab" data-tab="moderation">
+                <i class="fas fa-shield-alt"></i> Модерация
+            </button>
+        </div>
+        
+        <!-- Запросы на вступление -->
+        <div class="manage-section" id="requests-section">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-user-clock"></i> Запросы на вступление</h2>
+                <p class="section-description">Рассмотрите запросы пользователей, желающих вступить в ваше сообщество</p>
+            </div>
+            
+            {% if pending_requests %}
+            <div class="requests-list">
+                {% for request in pending_requests %}
+                <div class="request-item">
+                    <div class="user-info">
+                        {% if request.user.profile.avatar %}
+                        <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="user-avatar">
+                        {% else %}
+                        <div class="avatar-default-small">
+                            {{ request.user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="user-details">
+                            <h4>{{ request.user.username }}</h4>
+                            <p>Запрос отправлен {{ request.joined_at|timesince }} назад</p>
+                        </div>
+                    </div>
+                    
+                    <div class="request-actions">
+                        <form method="POST" action="{% url 'community_manage' community.slug %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve_request">
+                            <input type="hidden" name="user_id" value="{{ request.id }}">
+                            <button type="submit" class="action-btn btn-approve">
+                                <i class="fas fa-check"></i> Одобрить
+                            </button>
+                        </form>
+                        
+                        <form method="POST" action="{% url 'community_manage' community.slug %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject_request">
+                            <input type="hidden" name="user_id" value="{{ request.id }}">
+                            <button type="submit" class="action-btn btn-reject">
+                                <i class="fas fa-times"></i> Отклонить
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-user-check"></i></div>
+                <h3 class="empty-title">Нет запросов на вступление</h3>
+                <p class="empty-description">
+                    {% if community.membership == 'open' %}
+                    Все пользователи могут вступать в сообщество без одобрения
+                    {% else %}
+                    Пока никто не подал запрос на вступление
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Участники -->
+        <div class="manage-section" id="members-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-users"></i> Участники сообщества</h2>
+                <p class="section-description">Управление участниками и их ролями</p>
+            </div>
+            
+            <div class="members-grid">
+                {% for member in members %}
+                <div class="member-card">
+                    <div class="member-header">
+                        {% if member.user.profile.avatar %}
+                        <img src="{{ member.user.profile.avatar.url }}" alt="{{ member.user.username }}" class="user-avatar">
+                        {% else %}
+                        <div class="avatar-default-small">
+                            {{ member.user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="user-details">
+                            <h4>{{ member.user.username }}</h4>
+                            <div class="member-role-badge role-{{ member.role }}">
+                                {% if member.role == 'creator' %}
+                                Создатель
+                                {% elif member.role == 'admin' %}
+                                Администратор
+                                {% elif member.role == 'moderator' %}
+                                Модератор
+                                {% else %}
+                                Участник
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 10px 0;">
+                        <i class="fas fa-calendar"></i> Вступил {{ member.joined_at|timesince }} назад
+                    </p>
+                    
+                    {% if member.role != 'creator' %}
+                    <div class="member-actions">
+                        <form method="POST" action="{% url 'community_manage' community.slug %}" style="flex: 1;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="change_role">
+                            <input type="hidden" name="user_id" value="{{ member.id }}">
+                            <select name="role" class="btn-role" onchange="this.form.submit()">
+                                <option value="member" {% if member.role == 'member' %}selected{% endif %}>Участник</option>
+                                <option value="moderator" {% if member.role == 'moderator' %}selected{% endif %}>Модератор</option>
+                                <option value="admin" {% if member.role == 'admin' %}selected{% endif %}>Администратор</option>
+                            </select>
+                        </form>
+                        
+                        <form method="POST" action="{% url 'community_manage' community.slug %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove_member">
+                            <input type="hidden" name="user_id" value="{{ member.id }}">
+                            <button type="submit" class="action-btn btn-remove" onclick="return confirm('Удалить участника?')">
+                                <i class="fas fa-user-minus"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Настройки -->
+        <div class="manage-section" id="settings-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-cog"></i> Настройки сообщества</h2>
+                <p class="section-description">Измените основные параметры вашего сообщества</p>
+            </div>
+            
+            <div class="settings-grid">
+                <div class="setting-card selected">
+                    <div class="setting-icon"><i class="fas fa-globe"></i></div>
+                    <h3 class="setting-name">Открытое сообщество</h3>
+                    <p class="setting-description">Все могут видеть посты и участников. Сообщество отображается в поиске.</p>
+                </div>
+                
+                <div class="setting-card">
+                    <div class="setting-icon"><i class="fas fa-lock"></i></div>
+                    <h3 class="setting-name">Закрытое сообщество</h3>
+                    <p class="setting-description">Только приглашенные пользователи. Сообщество не показывается в поиске.</p>
+                </div>
+                
+                <div class="setting-card">
+                    <div class="setting-icon"><i class="fas fa-user-plus"></i></div>
+                    <h3 class="setting-name">Открытое членство</h3>
+                    <p class="setting-description">Любой пользователь может вступить в сообщество без одобрения.</p>
+                </div>
+                
+                <div class="setting-card">
+                    <div class="setting-icon"><i class="fas fa-user-check"></i></div>
+                    <h3 class="setting-name">Членство по одобрению</h3>
+                    <p class="setting-description">Новые участники должны получить одобрение администратора.</p>
+                </div>
+                
+                <div class="setting-card">
+                    <div class="setting-icon"><i class="fas fa-palette"></i></div>
+                    <h3 class="setting-name">Изменить оформление</h3>
+                    <p class="setting-description">Обновить аватар, баннер и цвета сообщества.</p>
+                </div>
+                
+                <div class="setting-card">
+                    <div class="setting-icon"><i class="fas fa-gavel"></i></div>
+                    <h3 class="setting-name">Правила сообщества</h3>
+                    <p class="setting-description">Редактировать основные и дополнительные правила.</p>
+                </div>
+            </div>
+            
+            <div class="save-changes">
+                <button class="save-btn">
+                    <i class="fas fa-save"></i> Сохранить изменения
+                </button>
+            </div>
+        </div>
+        
+        <!-- Модерация -->
+        <div class="manage-section" id="moderation-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-shield-alt"></i> Модерация контента</h2>
+                <p class="setting-description">Управление постами и комментариями в сообществе</p>
+            </div>
+            
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3 class="empty-title">Система модерации</h3>
+                <p class="empty-description">Здесь будут отображаться посты на проверку, жалобы и заблокированный контент</p>
+                
+                <div style="display: flex; gap: 15px; margin-top: 20px; justify-content: center;">
+                    <button class="action-btn" style="background-color: var(--bg-tertiary); color: var(--text-primary);">
+                        <i class="fas fa-eye"></i> На проверку
+                    </button>
+                    <button class="action-btn" style="background-color: var(--bg-tertiary); color: var(--text-primary);">
+                        <i class="fas fa-flag"></i> Жалобы
+                    </button>
+                    <button class="action-btn" style="background-color: var(--bg-tertiary); color: var(--text-primary);">
+                        <i class="fas fa-ban"></i> Блокировки
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Управление вкладками
+        document.querySelectorAll('.manage-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Убираем активный класс у всех вкладок
+                document.querySelectorAll('.manage-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // Добавляем активный класс выбранной вкладке
+                this.classList.add('active');
+                
+                const tabName = this.getAttribute('data-tab');
+                
+                // Скрываем все секции
+                document.querySelectorAll('.manage-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Показываем выбранную секцию
+                document.getElementById(`${tabName}-section`).style.display = 'block';
+            });
+        });
+        
+        // Управление настройками
+        document.querySelectorAll('.setting-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Снимаем выделение со всех карточек в этой секции
+                this.parentElement.querySelectorAll('.setting-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+                
+                // Добавляем выделение выбранной карточке
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1098 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ community.name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-color: #8a2be2;
+            --accent-hover: #9b3df2;
+            --border-color: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Шапка сообщества */
+        .community-banner {
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .banner-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .banner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+        }
+        
+        .community-profile {
+            padding: 0 30px;
+            margin-top: -60px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .community-avatar-large {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 5px solid var(--bg-primary);
+            object-fit: cover;
+            background: var(--bg-tertiary);
+        }
+        
+        .avatar-default-large {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 5px solid var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .profile-info {
+            flex: 1;
+            margin-bottom: 15px;
+        }
+        
+        .community-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        
+        .community-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .community-meta {
+            display: flex;
+            gap: 20px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .btn-join {
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+        }
+        
+        .btn-join:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+        
+        .btn-pending {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+        
+        .btn-member {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-member:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-toggle {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .dropdown-toggle:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 0;
+            min-width: 200px;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 100;
+        }
+        
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+            width: 100%;
+            border: none;
+            background: none;
+            cursor: pointer;
+            text-align: left;
+        }
+        
+        .dropdown-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+        
+        /* Навигация */
+        .community-nav {
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            background-color: var(--bg-primary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 0 30px;
+        }
+        
+        .nav-tab {
+            padding: 18px 25px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .nav-tab:hover {
+            color: var(--text-primary);
+        }
+        
+        .nav-tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+        
+        .create-post-btn {
+            margin-left: auto;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--accent-color), #667eea);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+        
+        .create-post-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Контент сообщества */
+        .community-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 30px 30px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .community-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Посты */
+        .posts-section {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .posts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .post-card {
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-color);
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .avatar-default-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .post-author {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .post-date {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        .post-content {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .post-image {
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            max-width: 100%;
+        }
+        
+        .post-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .post-action:hover {
+            color: var(--accent-color);
+        }
+        
+        /* Боковая панель */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .sidebar-card {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .sidebar-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .about-description {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .about-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .meta-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .meta-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+        
+        .meta-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .rules-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .rule-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .rule-item:last-child {
+            border-bottom: none;
+        }
+        
+        .rule-number {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+        
+        .members-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .member-info {
+            flex: 1;
+        }
+        
+        .member-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+        
+        .member-role {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        /* Модальное окно правил */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal {
+            background-color: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-icon {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .modal-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .rules-content {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding-right: 10px;
+        }
+        
+        .rules-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .rules-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .rules-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .modal-actions .action-btn {
+            flex: 1;
+            justify-content: center;
+        }
+        
+        /* Пустое состояние */
+        .empty-posts {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .empty-description {
+            max-width: 400px;
+            margin: 0 auto 20px;
+            line-height: 1.5;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .community-profile {
+                padding: 0 20px;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .community-avatar-large, .avatar-default-large {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+            
+            .community-title {
+                font-size: 1.8rem;
+            }
+            
+            .nav-tabs {
+                padding: 0 20px;
+            }
+            
+            .community-content {
+                padding: 0 20px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка сообщества -->
+    <div class="community-banner" style="background-color: {{ community.banner_color|default:'#4A76A8' }};">
+        {% if community.banner %}
+        <img src="{{ community.banner.url }}" alt="Баннер {{ community.name }}" class="banner-image">
+        {% endif %}
+        <div class="banner-overlay"></div>
+    </div>
+    
+    <div class="community-profile">
+        <div class="profile-header">
+            <div class="community-avatar-large" style="background-color: {{ community.avatar_color|default:'#6E8BAA' }};">
+                {% if community.avatar %}
+                <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="community-avatar-large">
+                {% else %}
+                <div class="avatar-default-large">
+                    {{ community.name|first|upper }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="profile-info">
+                <h1 class="community-title">{{ community.name }}</h1>
+                <p class="community-subtitle">{{ community.description }}</p>
+                <div class="community-meta">
+                    <span><i class="fas fa-users"></i> {{ community.member_count }} участников</span>
+                    <span><i class="fas fa-file-alt"></i> {{ community.post_count }} постов</span>
+                    {% if community.privacy == 'private' %}
+                    <span><i class="fas fa-lock"></i> Приватное сообщество</span>
+                    {% else %}
+                    <span><i class="fas fa-globe"></i> Открытое сообщество</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="profile-actions">
+                {% if user_status.is_member %}
+                <button class="action-btn btn-member" id="member-btn">
+                    <i class="fas fa-check"></i> Вы участник
+                </button>
+                {% elif user_status.is_pending %}
+                <button class="action-btn btn-pending" disabled>
+                    <i class="fas fa-clock"></i> Ожидает одобрения
+                </button>
+                {% elif community.membership == 'open' %}
+                <form method="POST" action="{% url 'community_join' community.slug %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn btn-join" id="join-btn">
+                        <i class="fas fa-user-plus"></i> Вступить
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" action="{% url 'community_join' community.slug %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn btn-join" id="request-btn">
+                        <i class="fas fa-envelope"></i> Запросить приглашение
+                    </button>
+                </form>
+                {% endif %}
+                
+                <div class="dropdown">
+                    <button class="action-btn dropdown-toggle">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        {% if user_status.is_member %}
+                        <form method="POST" action="{% url 'community_toggle_notifications' community.slug %}" style="display: block;">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item">
+                                <i class="fas fa-bell{% if user_status.notifications %}-slash{% endif %}"></i>
+                                {% if user_status.notifications %}Выключить уведомления{% else %}Включить уведомления{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        <button class="dropdown-item" onclick="copyLink()">
+                            <i class="fas fa-link"></i> Скопировать ссылку
+                        </button>
+                        
+                        <button class="dropdown-item" onclick="showReportModal()">
+                            <i class="fas fa-flag"></i> Пожаловаться
+                        </button>
+                        
+                        {% if user_status.is_member and not user_status.is_creator %}
+                        <form method="POST" action="{% url 'community_leave' community.slug %}" style="display: block;">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item" style="color: #ff4757;">
+                                <i class="fas fa-sign-out-alt"></i> Выйти из сообщества
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        {% if user_status.is_creator or user_status.is_moderator %}
+                        <a href="{% url 'community_manage' community.slug %}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Управление сообществом
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Навигация -->
+    <div class="community-nav">
+        <div class="nav-tabs">
+            <button class="nav-tab {% if active_tab == 'latest' %}active{% endif %}" 
+                    onclick="window.location.href='{% url 'community_detail' community.slug %}?tab=latest'">
+                <i class="fas fa-clock"></i> Последние
+            </button>
+            <button class="nav-tab {% if active_tab == 'popular' %}active{% endif %}" 
+                    onclick="window.location.href='{% url 'community_detail' community.slug %}?tab=popular'">
+                <i class="fas fa-fire"></i> Популярные
+            </button>
+            
+            {% if user_status.is_member or user_status.is_creator %}
+            <a href="{% url 'community_create_post' community.slug %}" class="create-post-btn">
+                <i class="fas fa-plus"></i> Новый пост
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Основной контент -->
+    <div class="community-content">
+        <!-- Посты -->
+        <main class="posts-section">
+            {% if posts %}
+            <div class="posts-list">
+                {% for post in posts %}
+                <div class="post-card">
+                    <div class="post-header">
+                        {% if post.user.profile.avatar %}
+                        <img src="{{ post.user.profile.avatar.url }}" alt="{{ post.user.username }}" class="post-avatar">
+                        {% else %}
+                        <div class="avatar-default-small">
+                            {{ post.user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="post-author">
+                            <div class="author-name">{{ post.user.username }}</div>
+                            <div class="post-date">{{ post.created_at|timesince }} назад</div>
+                        </div>
+                    </div>
+                    
+                    <div class="post-content">
+                        {{ post.content|linebreaks }}
+                    </div>
+                    
+                    {% if post.image %}
+                    <div class="post-image">
+                        <img src="{{ post.image.url }}" alt="Изображение поста">
+                    </div>
+                    {% endif %}
+                    
+                    {% if post.link %}
+                    <div class="post-link" style="margin-bottom: 15px;">
+                        <a href="{{ post.link }}" target="_blank" style="color: var(--accent-color);">
+                            <i class="fas fa-link"></i> {{ post.link|truncatechars:50 }}
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="post-actions">
+                        <div class="post-action">
+                            <i class="fas fa-heart"></i> {{ post.like_count }}
+                        </div>
+                        <div class="post-action">
+                            <i class="fas fa-comment"></i> {{ post.comments_count }}
+                        </div>
+                        <div class="post-action">
+                            <i class="fas fa-share"></i> Поделиться
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-posts">
+                <div class="empty-icon"><i class="fas fa-file-alt"></i></div>
+                <h3 class="empty-title">Пока нет постов</h3>
+                <p class="empty-description">
+                    {% if user_status.is_member or user_status.is_creator %}
+                    Будьте первым, кто опубликует пост в этом сообществе!
+                    {% else %}
+                    В этом сообществе пока нет публикаций
+                    {% endif %}
+                </p>
+                {% if user_status.is_member or user_status.is_creator %}
+                <a href="{% url 'community_create_post' community.slug %}" class="create-post-btn">
+                    <i class="fas fa-plus"></i> Создать первый пост
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </main>
+        
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <!-- О сообществе -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-title"><i class="fas fa-info-circle"></i> О сообществе</h3>
+                <p class="about-description">{{ community.description }}</p>
+                
+                <div class="about-meta">
+                    <div class="meta-item">
+                        <span class="meta-number">{{ community.member_count }}</span>
+                        <span class="meta-label">Участников</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-number">{{ community.post_count }}</span>
+                        <span class="meta-label">Постов</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-number">{{ community.created_at|date:"d.m.Y" }}</span>
+                        <span class="meta-label">Создано</span>
+                    </div>
+                </div>
+                
+                {% if community.get_tags_list %}
+                <div class="community-tags">
+                    {% for tag in community.get_tags_list %}
+                    <span class="tag">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Правила -->
+            {% if community.get_rules_list %}
+            <div class="sidebar-card">
+                <h3 class="sidebar-title"><i class="fas fa-gavel"></i> Правила сообщества</h3>
+                <ul class="rules-list">
+                    {% for rule in community.get_rules_list|slice:":5" %}
+                    <li class="rule-item">
+                        <span class="rule-number">{{ forloop.counter }}.</span>
+                        <span>{{ rule }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                
+                {% if community.get_rules_list|length > 5 %}
+                <button class="action-btn" style="width: 100%; margin-top: 15px;" onclick="showRulesModal()">
+                    <i class="fas fa-list-ol"></i> Все правила ({{ community.get_rules_list|length }})
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            <!-- Участники -->
+            {% if members %}
+            <div class="sidebar-card">
+                <h3 class="sidebar-title"><i class="fas fa-users"></i> Участники</h3>
+                <div class="members-list">
+                    {% for member in members %}
+                    <div class="member-item">
+                        {% if member.user.profile.avatar %}
+                        <img src="{{ member.user.profile.avatar.url }}" alt="{{ member.user.username }}" class="member-avatar">
+                        {% else %}
+                        <div class="avatar-default-small">
+                            {{ member.user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="member-info">
+                            <div class="member-name">{{ member.user.username }}</div>
+                            <div class="member-role">
+                                {% if member.role == 'creator' %}
+                                <i class="fas fa-crown"></i> Создатель
+                                {% elif member.role == 'admin' %}
+                                <i class="fas fa-shield-alt"></i> Администратор
+                                {% elif member.role == 'moderator' %}
+                                <i class="fas fa-user-shield"></i> Модератор
+                                {% else %}
+                                Участник
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if community.member_count > 12 %}
+                <a href="#" class="action-btn" style="width: 100%; margin-top: 15px;">
+                    <i class="fas fa-eye"></i> Все участники ({{ community.member_count }})
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+    
+    <!-- Модальное окно правил -->
+    <div class="modal-overlay" id="rules-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fas fa-gavel"></i></div>
+                <h3 class="modal-title">Правила сообщества</h3>
+                <p class="modal-subtitle">Пожалуйста, ознакомьтесь с правилами перед вступлением</p>
+            </div>
+            
+            <div class="rules-content">
+                <ul class="rules-list">
+                    {% for rule in community.get_rules_list %}
+                    <li class="rule-item">
+                        <span class="rule-number">{{ forloop.counter }}.</span>
+                        <span>{{ rule }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="action-btn btn-member" onclick="hideRulesModal()">
+                    <i class="fas fa-times"></i> Закрыть
+                </button>
+                
+                {% if not user_status.is_member and not user_status.is_pending %}
+                {% if community.membership == 'open' %}
+                <form method="POST" action="{% url 'community_join' community.slug %}" style="display: inline; flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn btn-join">
+                        <i class="fas fa-check"></i> Принимаю правила
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" action="{% url 'community_join' community.slug %}" style="display: inline; flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn btn-join">
+                        <i class="fas fa-envelope"></i> Запросить приглашение
+                    </button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно жалобы -->
+    <div class="modal-overlay" id="report-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-icon" style="color: #ff4757;"><i class="fas fa-flag"></i></div>
+                <h3 class="modal-title">Пожаловаться на сообщество</h3>
+                <p class="modal-subtitle">Пожалуйста, укажите причину жалобы</p>
+            </div>
+            
+            <form id="report-form" style="margin: 20px 0;">
+                <div style="margin-bottom: 20px;">
+                    <select class="form-input" style="width: 100%; padding: 12px; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <option value="">Выберите причину</option>
+                        <option value="spam">Спам или мошенничество</option>
+                        <option value="hate">Разжигание ненависти</option>
+                        <option value="violence">Насилие или жестокость</option>
+                        <option value="harassment">Травля или преследование</option>
+                        <option value="nudity">Непристойный контент</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <textarea class="form-textarea" placeholder="Опишите проблему подробнее..." rows="4"></textarea>
+                </div>
+            </form>
+            
+            <div class="modal-actions">
+                <button class="action-btn btn-member" onclick="hideReportModal()">
+                    <i class="fas fa-times"></i> Отмена
+                </button>
+                <button class="action-btn" style="background-color: #ff4757; color: white;" onclick="submitReport()">
+                    <i class="fas fa-paper-plane"></i> Отправить жалобу
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Показать правила при нажатии на кнопку вступления
+        {% if not user_status.is_member and not user_status.is_pending and community.get_rules_list %}
+        document.getElementById('join-btn')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            showRulesModal();
+        });
+        
+        document.getElementById('request-btn')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            showRulesModal();
+        });
+        {% endif %}
+        
+        // Функции для модальных окон
+        function showRulesModal() {
+            document.getElementById('rules-modal').style.display = 'flex';
+        }
+        
+        function hideRulesModal() {
+            document.getElementById('rules-modal').style.display = 'none';
+        }
+        
+        function showReportModal() {
+            document.getElementById('report-modal').style.display = 'flex';
+        }
+        
+        function hideReportModal() {
+            document.getElementById('report-modal').style.display = 'none';
+        }
+        
+        // Копирование ссылки
+        function copyLink() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Ссылка скопирована в буфер обмена!');
+            });
+        }
+        
+        // Отправка жалобы
+        function submitReport() {
+            alert('Жалоба отправлена. Спасибо!');
+            hideReportModal();
+        }
+        
+        // Закрытие модальных окон при клике вне их
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

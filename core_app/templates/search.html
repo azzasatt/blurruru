@@ -1,0 +1,483 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Поиск - {{ query|default:"Искать" }}{% endblock %}
+
+
+{% block content %}
+
+<div class="search-page">
+    <div class="search-container">
+        <!-- Левая колонка - фильтры -->
+        <div class="search-sidebar">
+            <div class="sidebar-header">
+                <h1>Поиск</h1>
+                <p>Найдите людей и сообщества по интересам</p>
+            </div>
+            
+            <!-- Выборка "Люди/Сообщества" как хедер -->
+            <div class="search-type-header">
+                <div class="type-header-title">Искать в</div>
+                <nav class="type-nav">
+                    <button class="type-item {% if search_type == 'all' %}active{% endif %}" data-type="all">
+                        <span class="type-icon">🌐</span>
+                        <span>Всё</span>
+                        <span class="type-count">{{ total_results }}</span>
+                    </button>
+                    <button class="type-item {% if search_type == 'users' %}active{% endif %}" data-type="users">
+                        <span class="type-icon">👥</span>
+                        <span>Люди</span>
+                        <span class="type-count">{{ users_count }}</span>
+                    </button>
+                    <button class="type-item {% if search_type == 'communities' %}active{% endif %}" data-type="communities">
+                        <span class="type-icon">🏛️</span>
+                        <span>Сообщества</span>
+                        <span class="type-count">{{ communities_count }}</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- Центральная колонка - поиск и результаты -->
+        <div class="search-main">
+            <!-- Поисковая строка -->
+            <div class="search-input-wrapper">
+                <div class="search-input-container">
+                    <div class="search-icon">🔍</div>
+                    <form method="get" action="{% url 'search' %}" id="searchForm">
+                        <input type="text" 
+                               name="q" 
+                               value="{{ query }}" 
+                               class="search-input"
+                               id="searchInput"
+                               placeholder="Найти пользователей, сообщества..."
+                               autocomplete="off"
+                               autofocus>
+                        <input type="hidden" name="search_type" id="searchTypeInput" value="{{ search_type }}">
+                        <button type="button" class="search-clear" id="clearSearchBtn">✕</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Результаты поиска -->
+            {% if query %}
+            <div class="search-results">
+                <div class="results-header">
+                    <h2 class="results-title">
+                        <span class="results-title-icon">
+                            {% if search_type == 'all' %}🌐{% endif %}
+                            {% if search_type == 'users' %}👥{% endif %}
+                            {% if search_type == 'communities' %}🏛️{% endif %}
+                        </span>
+                        {% if search_type == 'all' %}Все результаты{% endif %}
+                        {% if search_type == 'users' %}Найденные люди{% endif %}
+                        {% if search_type == 'communities' %}Найденные сообщества{% endif %}
+                    </h2>
+                    
+                    <div class="results-stats">
+                        <div class="results-count">
+                            {% if search_type == 'all' %}{{ total_results }} найдено{% endif %}
+                            {% if search_type == 'users' %}{{ users_count }} пользователей{% endif %}
+                            {% if search_type == 'communities' %}{{ communities_count }} сообществ{% endif %}
+                        </div>
+                        
+                        {% if search_type == 'communities' and communities_count > 1 %}
+                        <div class="results-sort" id="sortToggle">
+                            <span>📊</span>
+                            <span>По популярности</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Результаты для пользователей -->
+                {% if search_type in 'all,users' and users_count > 0 %}
+                <div class="users-list">
+                    {% for profile in users %}
+                    <a href="{% url 'profile' profile.user.username %}" class="user-card">
+                        <div class="user-content">
+                            <div class="user-avatar">
+                                {% if profile.avatar %}
+                                <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }}" class="user-avatar-img">
+                                {% else %}
+                                <div class="avatar-placeholder">
+                                    {{ profile.user.username|first|upper }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="user-info">
+                                <div class="user-header">
+                                    <div class="user-name">{{ profile.user.get_full_name|default:profile.user.username }}</div>
+                                    <div class="user-handle">@{{ profile.user.username }}</div>
+                                </div>
+                                
+                                {% if profile.bio %}
+                                <div class="user-bio">{{ profile.bio|truncatechars:120 }}</div>
+                                {% endif %}
+                                
+                                <div class="user-stats">
+                                    {% if profile.location %}
+                                    <div class="user-stat">
+                                        <span class="user-stat-icon">📍</span>
+                                        <span class="user-stat-value">{{ profile.location }}</span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if profile.followers_count %}
+                                    <div class="user-stat">
+                                        <span class="user-stat-icon">👥</span>
+                                        <span class="user-stat-value">{{ profile.followers_count }}</span>
+                                        <span>подписчиков</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <button class="user-follow" data-user-id="{{ profile.user.id }}">
+                                <span>+</span>
+                                <span>Подписаться</span>
+                            </button>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Результаты для сообществ -->
+                {% if search_type in 'all,communities' and communities_count > 0 %}
+                <div class="communities-grid" id="communitiesGrid">
+                    {% for community in communities %}
+                    <a href="{% url 'community_detail' community.slug %}" class="community-card">
+                        <div class="community-header">
+                            {% if community.banner %}
+                            <img src="{{ community.banner.url }}" alt="{{ community.name }}" class="community-banner">
+                            {% else %}
+                            <div class="banner-placeholder">
+                                {{ community.name|first|upper }}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="community-avatar">
+                                {% if community.avatar %}
+                                <img src="{{ community.avatar.url }}" alt="{{ community.name }}" class="avatar-img">
+                                {% else %}
+                                <div class="avatar-initial">
+                                    {{ community.name|first|upper }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="community-content">
+                            <div class="community-title-row">
+                                <div class="community-name">{{ community.name }}</div>
+                                <div class="community-privacy {% if community.privacy == 'private' %}lock{% endif %}">
+                                    {% if community.privacy == 'private' %}🔒{% else %}🌐{% endif %}
+                                    {{ community.get_privacy_display }}
+                                </div>
+                            </div>
+                            
+                            <div class="community-description">
+                                {{ community.description|truncatechars:150 }}
+                            </div>
+                            
+                            {% if community.tags %}
+                            <div class="community-tags">
+                                {% for tag in community.get_tags_list|slice:":3" %}
+                                <span class="community-tag">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="community-footer">
+                                <div class="community-stats">
+                                    <div class="community-stat">
+                                        <div class="community-stat-value">{{ community.member_count }}</div>
+                                        <div class="community-stat-label">Участники</div>
+                                    </div>
+                                    <div class="community-stat">
+                                        <div class="community-stat-value">{{ community.post_count }}</div>
+                                        <div class="community-stat-label">Посты</div>
+                                    </div>
+                                </div>
+                                
+                                <button class="community-join" data-community-id="{{ community.id }}">
+                                    <span>+</span>
+                                    <span>Присоединиться</span>
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Нет результатов -->
+                {% if total_results == 0 %}
+                <div class="no-results">
+                    <div class="no-results-icon">🔍</div>
+                    <h3 class="no-results-title">Ничего не найдено</h3>
+                    <p class="no-results-text">
+                        По запросу "{{ query }}" ничего не найдено.<br>
+                        Попробуйте изменить поисковый запрос.
+                    </p>
+                    <div class="no-results-actions">
+                        <button class="no-results-action" data-action="clear">
+                            <span>✕</span>
+                            <span>Очистить поиск</span>
+                        </button>
+                        <button class="no-results-action" data-action="change-type">
+                            <span>🔄</span>
+                            <span>Изменить тип</span>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Правая колонка - популярное -->
+        <div class="search-sidebar-right">
+            <div class="trending-section">
+                <div class="trending-header">
+                    <h3>
+                        <span>Популярное</span>
+                    </h3>
+                    <p>Актуальные сообщества сегодня</p>
+                </div>
+                
+                <div class="trending-list">
+                    {% for community in communities|slice:":5" %}
+                    <a href="{% url 'community_detail' community.slug %}" class="trending-item">
+                        <div class="trending-rank">{{ forloop.counter }}</div>
+                        <div class="trending-content">
+                            <div class="trending-name">{{ community.name }}</div>
+                            <div class="trending-meta">
+                                <span>👥 {{ community.member_count }}</span>
+                                <span>📝 {{ community.post_count }}</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="no-results">
+                        <div class="no-results-icon">🏛️</div>
+                        <h3 class="no-results-title">Нет сообществ</h3>
+                        <p class="no-results-text">Создайте первое сообщество</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== ИНИЦИАЛИЗАЦИЯ ПОИСКА ===');
+    // Получаем элементы после загрузки DOM
+    const searchInput = document.getElementById('searchInput'); 
+    const typeItems = document.querySelectorAll('.type-item');
+    const searchTypeInput = document.getElementById('searchTypeInput');
+    const searchForm = document.getElementById('searchForm');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    
+    console.log('Элементы найдены:', {
+        searchInput: !!searchInput,
+        typeItems: typeItems.length,
+        searchForm: !!searchForm,
+        clearBtn: !!clearBtn
+    });
+    
+    // Проверяем, что элементы существуют
+    if (!searchInput || !searchForm) {
+        console.error('Основные элементы поиска не найдены');
+        return;
+    }
+    
+    // Управление выбором типа поиска
+    typeItems.forEach(item => {
+        item.addEventListener('click', function() {
+            console.log('Нажата кнопка типа:', this.dataset.type);
+            // Убираем активный класс
+            typeItems.forEach(i => i.classList.remove('active'));
+            // Добавляем активный класс текущему
+            this.classList.add('active');
+            // Обновляем скрытое поле
+            const searchType = this.dataset.type;
+            searchTypeInput.value = searchType;
+            console.log('Установлен тип поиска:', searchType);
+            // Отправляем форму, если есть запрос
+            if (searchInput.value.trim()) {
+                console.log('Отправка формы с запросом:', searchInput.value);
+                searchForm.submit();
+            }
+        });
+    });
+    
+    // Очистка поиска
+    if (searchInput.value) {
+        clearBtn.classList.add('show');
+    }
+    
+    searchInput.addEventListener('input', function() {
+        console.log('Ввод в поиск:', this.value);
+        if (this.value.trim()) {
+            clearBtn.classList.add('show');
+        } else {
+            clearBtn.classList.remove('show');
+        }
+    });
+    
+    clearBtn.addEventListener('click', function() {
+        console.log('Очистка поиска');
+        searchInput.value = '';
+        searchInput.focus();
+        this.classList.remove('show');
+        searchForm.submit();
+    });
+    
+    // Автопоиск с задержкой
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        
+        const query = this.value.trim();
+        if (query.length >= 2) {
+            console.log('Запуск автопоиска для:', query);
+            searchTimeout = setTimeout(() => {
+                console.log('Отправка автопоиска...');
+                searchForm.submit();
+            }, 800);
+        }
+    });
+    
+    // Сортировка сообществ
+    const sortToggle = document.getElementById('sortToggle');
+    if (sortToggle) {
+        console.log('Кнопка сортировки найдена');
+        let isPopular = true;
+        
+        sortToggle.addEventListener('click', function() {
+            console.log('Сортировка сообществ');
+            const grid = document.getElementById('communitiesGrid');
+            const cards = Array.from(grid.querySelectorAll('.community-card'));
+            
+            if (isPopular) {
+                // Сортировка по новизне
+                cards.sort((a, b) => {
+                    const membersA = parseInt(a.querySelector('.community-stat-value').textContent);
+                    const membersB = parseInt(b.querySelector('.community-stat-value').textContent);
+                    return membersB - membersA;
+                });
+                this.querySelector('span:first-child').textContent = '🆕';
+                this.querySelector('span:last-child').textContent = 'По новизне';
+                console.log('Сортировка по новизне');
+            } else {
+                // Сортировка по популярности
+                cards.sort((a, b) => {
+                    const membersA = parseInt(a.querySelector('.community-stat-value').textContent);
+                    const membersB = parseInt(b.querySelector('.community-stat-value').textContent);
+                    return membersB - membersA;
+                });
+                this.querySelector('span:first-child').textContent = '📊';
+                this.querySelector('span:last-child').textContent = 'По популярности';
+                console.log('Сортировка по популярности');
+            }
+            
+            // Переставляем карточки
+            cards.forEach(card => grid.appendChild(card));
+            isPopular = !isPopular;
+        });
+    }
+    
+    // Подсветка найденного текста
+    const query = '{{ query|escapejs }}';
+    if (query) {
+        console.log('Подсветка запроса:', query);
+        const elements = document.querySelectorAll('.user-name, .user-handle, .user-bio, .community-name, .community-description');
+        elements.forEach(el => {
+            const text = el.textContent;
+            try {
+                const regex = new RegExp(`(${query})`, 'gi');
+                const highlighted = text.replace(regex, '<mark style="background: rgba(29, 161, 242, 0.3); color: inherit; padding: 2px 4px; border-radius: 4px; font-weight: 600;">$1</mark>');
+                if (highlighted !== text) {
+                    el.innerHTML = highlighted;
+                }
+            } catch (e) {
+                console.error('Ошибка подсветки:', e);
+            }
+        });
+    }
+    
+    // Имитация действий подписки и присоединения
+    const followButtons = document.querySelectorAll('.user-follow');
+    const joinButtons = document.querySelectorAll('.community-join');
+    
+    followButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Нажата кнопка подписки');
+            
+            const isFollowing = this.classList.contains('following');
+            
+            if (isFollowing) {
+                this.innerHTML = '<span>+</span><span>Подписаться</span>';
+                this.classList.remove('following');
+            } else {
+                this.innerHTML = '<span>✓</span><span>Вы подписаны</span>';
+                this.classList.add('following');
+            }
+        });
+    });
+    
+    joinButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Нажата кнопка присоединения к сообществу');
+            
+            const isJoined = this.classList.contains('joined');
+            
+            if (isJoined) {
+                this.innerHTML = '<span>+</span><span>Присоединиться</span>';
+                this.classList.remove('joined');
+            } else {
+                this.innerHTML = '<span>✓</span><span>Вы в сообществе</span>';
+                this.classList.add('joined');
+            }
+        });
+    });
+    
+    // Действия при пустом результате
+    const noResultsActions = document.querySelectorAll('.no-results-action');
+    noResultsActions.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const action = this.dataset.action;
+            console.log('Действие при пустом результате:', action);
+            
+            if (action === 'clear') {
+                searchInput.value = '';
+                searchForm.submit();
+            } else if (action === 'change-type') {
+                // Переключаем на "Всё"
+                typeItems.forEach(i => i.classList.remove('active'));
+                if (typeItems[0]) {
+                    typeItems[0].classList.add('active');
+                }
+                searchTypeInput.value = 'all';
+                searchForm.submit();
+            }
+        });
+    });
+    
+    console.log('=== ПОИСК ИНИЦИАЛИЗИРОВАН ===');
+});
+</script>
+
+
+{% endblock %}

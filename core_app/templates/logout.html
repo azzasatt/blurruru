@@ -1,0 +1,521 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Выход - Blurr{% endblock %}
+
+{% block content %}
+<div class="logout-page">
+    <!-- Анимированный фон -->
+    <div class="logout-background">
+        <div class="gradient-overlay"></div>
+        <div class="particles-container">
+            <div class="particle p1"></div>
+            <div class="particle p2"></div>
+            <div class="particle p3"></div>
+            <div class="particle p4"></div>
+            <div class="particle p5"></div>
+        </div>
+    </div>
+
+    <!-- Центральный контейнер -->
+    <div class="logout-container">
+        <div class="logout-card">
+            <!-- Иконка выхода -->
+            <div class="logout-icon">
+                <div class="icon-circle">
+                    <i class="fas fa-sign-out-alt"></i>
+                </div>
+                <div class="icon-pulse"></div>
+            </div>
+
+            <!-- Заголовок -->
+            <div class="logout-header">
+                <h1 class="logout-title">Выход из аккаунта</h1>
+                <p class="logout-subtitle">
+                    Вы уверены, что хотите выйти из своего аккаунта?
+                </p>
+            </div>
+
+            <!-- Информация о пользователе -->
+            <div class="user-info-card">
+                <div class="user-avatar-section">
+                    <div class="user-avatar">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" 
+                                 alt="{{ user.username }}"
+                                 class="avatar-img">
+                        {% else %}
+                            <div class="avatar-default">
+                                {{ user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="user-badge">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                
+                <div class="user-details">
+                    <h3 class="user-name">{{ user.username }}</h3>
+                    <div class="user-stats">
+                        <div class="stat">
+                            <span class="stat-number">{{ user.posts.count }}</span>
+                            <span class="stat-label">постов</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">подписчиков</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">подписок</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика сессии -->
+            <div class="session-info">
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div class="info-content">
+                        <span class="info-label">Последний вход</span>
+                        <span class="info-value">
+                            {{ user.last_login|date:"d.m.Y H:i"|default:"Сегодня" }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i>
+                    <div class="info-content">
+                        <span class="info-label">Аккаунт создан</span>
+                        <span class="info-value">
+                            {{ user.date_joined|date:"d.m.Y" }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div class="info-content">
+                        <span class="info-label">Местоположение</span>
+                        <span class="info-value">
+                            {% if user.profile.location %}
+                                {{ user.profile.location }}
+                            {% else %}
+                                Не указано
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма выхода -->
+            <form method="post" action="{% url 'logout' %}" class="logout-form" id="logoutForm">
+                {% csrf_token %}
+                
+                <!-- Опции выхода -->
+                <div class="logout-options">
+                    <label class="option-item">
+                        <input type="checkbox" name="clear_session" class="option-checkbox" checked>
+                        <span class="option-label">
+                            <i class="fas fa-trash"></i>
+                            Очистить данные сессии
+                        </span>
+                        <span class="option-help">
+                            Удалит сохраненные пароли и историю входа
+                        </span>
+                    </label>
+                    
+                    <label class="option-item">
+                        <input type="checkbox" name="logout_all_devices" class="option-checkbox">
+                        <span class="option-label">
+                            <i class="fas fa-mobile-alt"></i>
+                            Выйти со всех устройств
+                        </span>
+                        <span class="option-help">
+                            Завершит все активные сессии
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Предупреждение -->
+                <div class="logout-warning">
+                    <div class="warning-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="warning-content">
+                        <strong>Обратите внимание:</strong>
+                        <p>После выхода вам потребуется снова ввести логин и пароль для входа в аккаунт.</p>
+                    </div>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="logout-actions">
+                    <a href="{% url 'home' %}" class="btn btn-secondary" id="cancelBtn">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Остаться в аккаунте</span>
+                    </a>
+                    
+                    <button type="submit" class="btn btn-primary" id="logoutBtn">
+                        <span class="btn-text">Выйти</span>
+                        <div class="btn-loader" id="btnLoader">
+                            <div class="loader-dot"></div>
+                            <div class="loader-dot"></div>
+                            <div class="loader-dot"></div>
+                        </div>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Альтернативные действия -->
+            <div class="alternative-actions">
+                <div class="divider">
+                    <span>или</span>
+                </div>
+                
+                <div class="alt-options">
+                    <a href="{% url 'settings' %}" class="alt-option">
+                        <div class="alt-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <div class="alt-content">
+                            <span class="alt-title">Настройки аккаунта</span>
+                            <span class="alt-desc">Изменить пароль, приватность и др.</span>
+                        </div>
+                    </a>
+                    
+                    <a href="{% url 'edit_profile' user.username %}" class="alt-option">
+                        <div class="alt-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="alt-content">
+                            <span class="alt-title">Редактировать профиль</span>
+                            <span class="alt-desc">Обновить аватар, информацию о себе</span>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="alt-option" id="helpOption">
+                        <div class="alt-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="alt-content">
+                            <span class="alt-title">Нужна помощь?</span>
+                            <span class="alt-desc">Центр поддержки и часто задаваемые вопросы</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ссылка на восстановление -->
+            <div class="recovery-link">
+                <p>
+                    Забыли пароль? 
+                    <a href="#" class="recovery-btn">Восстановить доступ</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения -->
+<div class="modal confirm-modal" id="confirmModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Подтвердите выход</h3>
+            <button class="modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="confirm-icon">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            
+            <div class="confirm-message">
+                <p>Вы действительно хотите выйти из аккаунта <strong>{{ user.username }}</strong>?</p>
+                
+                <div class="confirm-warning">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Несохраненные изменения могут быть утеряны</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-outline" id="modalCancelBtn">
+                Отмена
+            </button>
+            <button class="btn btn-danger" id="modalConfirmBtn">
+                Да, выйти
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Элементы формы
+    const logoutForm = document.getElementById('logoutForm');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const btnLoader = document.getElementById('btnLoader');
+    const btnText = logoutBtn.querySelector('.btn-text');
+    const cancelBtn = document.getElementById('cancelBtn');
+    
+    // Модальное окно
+    const confirmModal = document.getElementById('confirmModal');
+    const modalCancelBtn = document.getElementById('modalCancelBtn');
+    const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+    const closeModalBtn = document.getElementById('closeModal');
+    
+    // Плавная анимация появления
+    setTimeout(() => {
+        document.querySelector('.logout-card').style.opacity = '1';
+        document.querySelector('.logout-card').style.transform = 'translateY(0)';
+    }, 100);
+    
+    // Анимация частиц
+    function animateParticles() {
+        const particles = document.querySelectorAll('.particle');
+        particles.forEach((particle, index) => {
+            const speed = 0.3 + (index * 0.1);
+            const amplitude = 20 + (index * 10);
+            
+            const x = Math.sin(Date.now() * 0.001 * speed) * amplitude;
+            const y = Math.cos(Date.now() * 0.001 * speed * 1.5) * amplitude;
+            
+            particle.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        
+        requestAnimationFrame(animateParticles);
+    }
+    
+    animateParticles();
+    
+    // Подсветка кнопки выхода
+    logoutBtn.addEventListener('mouseenter', function() {
+        if (!this.classList.contains('loading')) {
+            this.style.transform = 'translateY(-2px) scale(1.02)';
+            this.style.boxShadow = '0 10px 30px rgba(255, 71, 87, 0.3)';
+        }
+    });
+    
+    logoutBtn.addEventListener('mouseleave', function() {
+        if (!this.classList.contains('loading')) {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+        }
+    });
+    
+    // Анимация кнопки отмены
+    cancelBtn.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateX(-5px)';
+    });
+    
+    cancelBtn.addEventListener('mouseleave', function() {
+        this.style.transform = '';
+    });
+    
+    // Обработка нажатия кнопки выхода
+    logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Показываем модальное окно подтверждения
+        confirmModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    });
+    
+    // Закрытие модального окна
+    function closeModal() {
+        confirmModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', closeModal);
+    }
+    
+    if (modalCancelBtn) {
+        modalCancelBtn.addEventListener('click', closeModal);
+    }
+    
+    // Подтверждение выхода
+    if (modalConfirmBtn) {
+        modalConfirmBtn.addEventListener('click', function() {
+            // Анимация подтверждения
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            this.disabled = true;
+            
+            // Закрываем модальное окно с задержкой
+            setTimeout(() => {
+                closeModal();
+                
+                // Анимация на основной кнопке
+                logoutBtn.classList.add('loading');
+                btnText.style.opacity = '0';
+                btnLoader.style.display = 'flex';
+                
+                // Плавное исчезновение интерфейса
+                document.querySelector('.logout-card').style.opacity = '0';
+                document.querySelector('.logout-card').style.transform = 'translateY(20px)';
+                
+                // Отправка формы с задержкой для завершения анимации
+                setTimeout(() => {
+                    logoutForm.submit();
+                }, 1000);
+                
+            }, 500);
+        });
+    }
+    
+    // Закрытие модального окна по клику вне
+    confirmModal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+    
+    // Закрытие по Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && confirmModal.style.display === 'flex') {
+            closeModal();
+        }
+    });
+    
+    // Анимация опций
+    document.querySelectorAll('.option-item').forEach(item => {
+        const checkbox = item.querySelector('.option-checkbox');
+        
+        item.addEventListener('click', function(e) {
+            if (e.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+                
+                // Анимация переключения
+                if (checkbox.checked) {
+                    item.style.backgroundColor = 'var(--bg-tertiary)';
+                    item.style.borderColor = 'var(--accent-color)';
+                } else {
+                    item.style.backgroundColor = '';
+                    item.style.borderColor = '';
+                }
+            }
+        });
+        
+        checkbox.addEventListener('change', function() {
+            // Плавная анимация изменения
+            item.style.transition = 'all 0.3s ease';
+            
+            if (this.checked) {
+                item.style.backgroundColor = 'var(--bg-tertiary)';
+                item.style.borderColor = 'var(--accent-color)';
+            } else {
+                item.style.backgroundColor = '';
+                item.style.borderColor = '';
+            }
+            
+            setTimeout(() => {
+                item.style.transition = '';
+            }, 300);
+        });
+    });
+    
+    // Анимация альтернативных действий
+    document.querySelectorAll('.alt-option').forEach(option => {
+        option.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(10px)';
+            this.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+        });
+        
+        option.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+        });
+    });
+    
+    // Эффект пульсации иконки выхода
+    const iconPulse = document.querySelector('.icon-pulse');
+    setInterval(() => {
+        iconPulse.style.transform = 'scale(1.1)';
+        iconPulse.style.opacity = '0.5';
+        
+        setTimeout(() => {
+            iconPulse.style.transform = 'scale(1)';
+            iconPulse.style.opacity = '0.2';
+        }, 600);
+    }, 2000);
+    
+    // Анимация при наведении на иконку пользователя
+    const userAvatar = document.querySelector('.user-avatar');
+    if (userAvatar) {
+        userAvatar.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1) rotate(5deg)';
+        });
+        
+        userAvatar.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    }
+    
+    // Подсказка при наведении на кнопку помощи
+    const helpOption = document.getElementById('helpOption');
+    if (helpOption) {
+        let helpTooltip;
+        
+        helpOption.addEventListener('mouseenter', function() {
+            helpTooltip = document.createElement('div');
+            helpTooltip.className = 'tooltip';
+            helpTooltip.innerHTML = `
+                <div class="tooltip-content">
+                    <strong>Поддержка Blurr</strong>
+                    <p>Напишите нам на support@blurr.com</p>
+                </div>
+            `;
+            
+            this.appendChild(helpTooltip);
+            
+            // Анимация появления
+            setTimeout(() => {
+                helpTooltip.style.opacity = '1';
+                helpTooltip.style.transform = 'translateY(0)';
+            }, 10);
+        });
+        
+        helpOption.addEventListener('mouseleave', function() {
+            if (helpTooltip) {
+                helpTooltip.style.opacity = '0';
+                helpTooltip.style.transform = 'translateY(10px)';
+                
+                setTimeout(() => {
+                    if (helpTooltip.parentNode) {
+                        helpTooltip.parentNode.removeChild(helpTooltip);
+                    }
+                }, 300);
+            }
+        });
+    }
+    
+    // Конфиденциальная анимация удаления данных
+    const clearSessionCheckbox = document.querySelector('input[name="clear_session"]');
+    if (clearSessionCheckbox) {
+        clearSessionCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                // Анимация подтверждения
+                const checkIcon = this.parentNode.querySelector('.fa-trash');
+                if (checkIcon) {
+                    checkIcon.style.color = '#ff4757';
+                    checkIcon.style.transform = 'scale(1.2)';
+                    
+                    setTimeout(() => {
+                        checkIcon.style.transform = '';
+                    }, 300);
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
